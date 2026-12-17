@@ -1,0 +1,8 @@
+Dados de base do PDM de Leonida (exercício de fã, sem valor legal)
+
+- Open GTA 6 Map, CC BY 4.0: https://github.com/fbritoferreira/gta6
+- OpenGTAMap, ODbL 1.0, «© OpenGTAMap contributors»: https://github.com/mKenfenheuer/opengtamap-db
+  Os edifícios acrescentados foram filtrados pelas manchas edificadas do mapa «Visit Leonida»
+  (Rockstar Games), consultado em https://leonidaverse.com/pt/gta-6-map. O mapa não é redistribuído.
+  A base de dados derivada (PDM_Leonida.gpkg) é partilhada sob ODbL 1.0.
+- leonida_gis (concelhos, lagos, altimetria): sem licença indicada.
