@@ -68,6 +68,17 @@
 .pdm summary{cursor:pointer}
 .pdm details ol{margin:6px 0;padding-left:22px}
 .pdm .art{font-size:var(--cds-font-size-caption);padding:2px 8px;margin:2px 4px 2px 0}
+.pdm .rxl{border-left:6px solid var(--c,#2de2c5);padding:6px 10px;margin:8px 0;background:#140a24;border-radius:6px;animation:rxin .45s ease-out}
+.pdm .rxl h4{margin:0 0 2px;font-size:var(--cds-font-size-body);color:var(--c,#2de2c5)}
+.pdm .rxl p{margin:2px 0}
+.pdm .rxn{display:inline-block;min-width:22px;text-align:center;border-radius:99px;background:var(--c,#2de2c5);color:#140a24;font-weight:700;margin-right:6px;padding:0 6px}
+@keyframes rxin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.pdm .rxl{animation:none}}
+.pdm .caso{border:1px solid #4b2a6e;border-radius:var(--cds-radius);padding:10px;margin:8px 0;background:#140a24}
+.pdm .caso button.certa{background:#2de2c5;color:#140a24;border-color:#2de2c5;opacity:1}
+.pdm .caso button.errada{background:#7a2a4a;color:#fff1e0;opacity:1}
+.pdm .caso button:disabled{opacity:.6}
+.pdm .caso blockquote{margin:6px 0;padding-left:10px;border-left:3px solid #ffd166;font-style:italic}
 .tb{border-collapse:collapse;width:100%;font-size:13px}.tb th,.tb td{border-bottom:1px solid #4b2a6e;padding:5px 8px;text-align:left;vertical-align:top}.tb th{color:#2de2c5}
 </style>
 <div class="pdm">
@@ -126,12 +137,22 @@
 <div style="display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:8px"><label>Exagero do relevo <b id="ex3v">1× (real)</b> <input id="ex3" type="range" min="1" max="3" step="0.5" value="1"></label><label>Simular subida do nível da água <b id="nv3v">0,0 m</b> <input id="nv3" type="range" min="0" max="3" step="0.5" value="0"></label></div>
 <p class="muted">Volumetria ilustrativa. Os edifícios grandes em terreno inclinado são representados em socalcos. A subida da água é uma leitura direta da altimetria, não um modelo hidráulico. Cerca de 12 % do território terrestre não tem altimetria nas fontes: aí o relevo é interpolado, surge esbatido e não é avaliado.</p>
 </section>
+<section class="card" id="raiox">
+<h2>Raio-X do lote</h2>
+<p>Qual é o problema de um terreno que «parece livre»? Selecione um lote no mapa e descubra, camada a camada, o que o plano, as servidões e os riscos dizem sobre ele. Antes do veredicto, arrisque um palpite.</p>
+<p class="muted" id="rxloc">Ainda não foi selecionado um terreno em terra firme.</p>
+<div class="ctl" role="group" aria-label="Controlo do Raio-X"><button type="button" id="rxnext">Descobrir a camada seguinte</button><button type="button" id="rxall">Mostrar tudo</button><button type="button" id="rxmap">Escolher outro lote no mapa</button></div>
+<div id="rx" aria-live="polite"></div>
+</section>
 <section class="card" id="balcao">
 <h2>Balcão de Urbanismo</h2>
 <p>Um munícipe apresenta uma pretensão. 1. Selecione o prédio no mapa. 2. Indique a operação pretendida. O balcão apresenta a viabilidade, o procedimento e as entidades a consultar.</p>
 <p class="muted" id="bloc">Ainda não foi selecionado um terreno.</p>
 <div class="ctl" role="group" aria-label="Pretensão" id="ops"></div>
 <div id="resp" aria-live="polite"></div>
+<h3 style="margin-top:18px">Casos do Balcão</h3>
+<p>Seis munícipes, seis pretensões. Em cada caso, decida e indique o artigo do Regulamento em que assenta a decisão. Pode consultar o Regulamento mais abaixo.</p>
+<div id="casos" aria-live="polite"></div>
 </section>
 <section class="card" id="riscos">
 <h2>Riscos, proteção civil e clima</h2>
@@ -355,12 +376,68 @@ function balcao(){const O=$('ops');O.replaceChildren();OPS.forEach(([id,t])=>{co
  R.append(el_('div','Entidades a consultar (SRUP)','rot'),el_('p',d.ent.length?d.ent.join('; ')+'. A Câmara Municipal solicita os pareceres através da CCDR (20 dias; sem resposta, há concordância).':'Nenhuma entidade externa por causa das condicionantes cartografadas.'),el_('div','Artigos','rot'));
  d.arts.forEach(t=>{const a=Object.values(ARTS).find(x=>x[1]===t);a&&R.append(botaoArt(a))});
  R.append(el_('p','Simulação didática: não substitui informação prévia nem parecer de um técnico.','muted'))}
-function terreno(r){lote=r;balcao()}
-missoes();quiz();balcao();
+
+let rx=0,GG=null;
+const NIV=['viável, com regras','viável, com condições','viável com reservas','muito condicionado','inviável, em regra'];
+function camadasRx(r){const i=INFO[r.k],L=[];
+ L.push(['Classe de solo',(r.urb?'Solo urbano':'Solo rústico')+'. '+(r.urb?'Pode ser urbanizado e edificado, nos termos do plano.':'Destina-se ao aproveitamento agrícola, florestal, geológico ou à conservação. Não é solo «à espera de ser urbano».'),r.urb?'#ff8a5c':'#96e0d2',ARTS[36]]);
+ L.push(['Categoria: '+r.k+' · '+i[1],i[2]+' '+i[4],'#ffd166',artDe(r.k)]);
+ r.c.forEach(c=>L.push([c[1],c[4],c[2],artDe(c[1])]));
+ if(!r.c.length)L.push(['Servidões e restrições','Nenhuma das condicionantes cartografadas incide neste ponto.','#2de2c5',ARTS[26]]);
+ const jaTem=n=>r.c.some(c=>c[1]===n);
+ const rs=GG&&ult?(GG.ris||[]).filter(o=>dentro(ult,o.g)).map(o=>o.n).filter(n=>!(/ncêndio/.test(n)&&jaTem('Perigosidade de incêndio'))&&!(/SEVESO/i.test(n)&&jaTem('Acidentes graves'))):[];
+ const aRis=n=>/ncêndio/.test(n)?artDe('Perigosidade de incêndio'):/SEVESO/i.test(n)?artDe('Acidentes graves'):artDe('Galgamentos e inundações');
+ if(rs.length)rs.forEach(n=>L.push(['Risco: '+n,'Este ponto está numa área cartografada deste risco. O plano pede medidas de prevenção e articulação com a proteção civil.','#ff8ab8',aRis(n)]));
+ else L.push(['Riscos','Nenhuma das áreas de risco cartografadas incide neste ponto.','#2de2c5',ARTS[17]]);
+ L.push(['Transporte público',r.a?'Há paragem ou estação a menos de '+r.a+' m a pé, pela rede.':'Nenhuma paragem ou estação a menos de 800 m a pé, pela rede.','#2de2c5',ARTS[75]]);
+ return L}
+function raiox(){const B=$('rx');B.replaceChildren();const loc=$('rxloc');
+ $('rxnext').disabled=!lote;$('rxall').disabled=!lote;
+ if(!lote){loc.textContent='Ainda não foi selecionado um terreno em terra firme.';return}
+ loc.textContent='Lote escolhido: '+lote.k+' · '+INFO[lote.k][1]+'.';
+ const L=camadasRx(lote),n=Math.min(rx,L.length);
+ L.slice(0,n).forEach((l,j)=>{const d=el_('div',null,'rxl');d.style.setProperty('--c',l[2]);const h=el_('h4');h.append(el_('span',String(j+1),'rxn'),document.createTextNode(l[0]));d.append(h,el_('p',l[1]));if(l[3])d.append(botaoArt(l[3]));B.append(d)});
+ $('rxnext').textContent=n<L.length?'Descobrir a camada seguinte ('+n+'/'+L.length+')':'Todas as camadas descobertas';
+ $('rxnext').disabled=n>=L.length;
+ if(n<L.length)return;
+ const pr=el_('div',null,'rxl');pr.style.setProperty('--c','#ff2e88');const hh=el_('h4','Veredicto: pretende construir uma moradia nova');pr.append(hh);
+ const d=decide(lote,'casa'),nm={ok:0,se:1,no:2},nomes=['Viável','Condicionado','Inviável, em regra'],cores=['#2de2c5','#ffd166','#ff2e88'];
+ if(rxP==null){pr.append(el_('p','Com tudo o que viu, qual é o seu palpite?'));const w=el_('div',null,'ctl');nomes.forEach((t,q)=>{const b=el_('button',t);b.type='button';b.onclick=()=>{rxP=q;raiox()};w.append(b)});pr.append(w)}
+ else{const c=nm[d.res],s=el_('span',nomes[c],'sel');s.style.background=cores[c];pr.append(s,el_('p',rxP===c?'Acertou. Leu bem as camadas.':'O seu palpite foi «'+nomes[rxP].toLowerCase()+'». O resultado difere, e a diferença está nas camadas acima.'));
+  [...d.nao,...d.se].forEach(t=>pr.append(el_('p',t)));
+  if(!d.nao.length&&!d.se.length)pr.append(el_('p','Nenhuma restrição impede a operação: aplicam-se as regras da categoria e o procedimento do Regulamento ('+d.proc.toLowerCase()+').'));
+  pr.append(el_('p','Condicionamento global: '+NIV[Math.max(INFO[lote.k][3],...lote.c.map(x=>x[3]))-1]+'.','muted'),el_('p','Exercício didático, sem valor legal. Num concelho real, o pedido de informação prévia (PIP) é o instrumento para o confirmar.','muted'));
+  const sim=el_('button','Simular no Balcão');sim.type='button';sim.className='art';sim.onclick=()=>$('balcao').scrollIntoView({behavior:'smooth'});pr.append(sim)}
+ B.append(pr)}
+let rxP=null;
+$('rxnext').onclick=()=>{rx++;raiox()};
+$('rxall').onclick=()=>{rx=99;raiox()};
+$('rxmap').onclick=()=>$('mapa').scrollIntoView({behavior:'smooth'});
+const CASOS=[
+['A herança no espaço natural','«Herdei um terreno junto à lagoa. Quero fazer lá uma moradia.» O terreno está classificado como espaço natural e paisagístico (NP).',2,[40,45,59],40,'Em NP é interdita a nova edificação (art. 40.º). Excetuam-se passadiços, equipamentos ligeiros de observação e obras de conservação da natureza e de proteção civil. Uma moradia nova não cabe em nenhuma exceção.'],
+['A casa e os azulejos','«Quero trocar os azulejos da casa de banho e deitar abaixo uma parede interior.» A casa fica num espaço habitacional (EH). Não mexe na fachada nem na estrutura.',0,[59,56,60],56,'As obras no interior que não afetem o exterior nem a estabilidade estão isentas (art. 56.º, nos termos do art. 6.º do RJUE). A isenção não dispensa o cumprimento do plano nem das servidões, e o início dos trabalhos deve ser comunicado.'],
+['A loja no rés do chão','«Comprei uma loja num prédio do centro e quero abrir uma papelaria, sem obras.» O prédio está num espaço central (EC).',0,[60,59,58],58,'O espaço central admite comércio e serviços (art. 45.º). A alteração de uso sem obra sujeita a controlo prévio segue a comunicação prévia com prazo (art. 58.º).'],
+['A ampliação generosa','«A minha casa de campo é pequena. Quero ampliá-la em 30 %.» A casa existe há anos numa área de edificação dispersa (AED).',1,[56,42,41],42,'Em AED admite-se a ampliação até 20 % das construções existentes (art. 42.º). O pedido, tal como está, excede o limite: é viável, mas só até 20 %. Não é admitida nova construção para habitação.'],
+['O agricultor com cinco hectares','«Sou agricultor, tenho uma parcela de 5 ha e quero construir a minha casa lá.» O terreno é agrícola ou florestal (AF) e não tem outras restrições.',1,[39,40,41],39,'Em AF admite-se a habitação do agricultor em parcela com mínimo de 4 ha, até 300 m² de construção e dois pisos (art. 39.º). É viável, mas com estas condições e com o procedimento adequado.'],
+['A moradia na zona de risco de incêndio','«Tenho um terreno agrícola, longe do aglomerado. Quero fazer uma casa.» O terreno fica numa área prioritária de prevenção e segurança (perigosidade alta).',2,[14,39,15],15,'Em solo rústico, fora dos aglomerados, são interditos nas áreas prioritárias de prevenção e segurança os loteamentos e as obras de edificação (art. 15.º). A categoria AF, sozinha, admitiria a casa. A restrição sobrepõe-se à categoria. As exceções são legais, limitadas e dependem de parecer vinculativo.']];
+let ci=0,cp=0,cv=null,ca=null;
+function casos(){const B=$('casos');B.replaceChildren();
+ if(ci>=CASOS.length){B.append(el_('p','Pontuação: '+cp+' de '+CASOS.length*2+' (decisão e artigo).'),el_('p',cp>=CASOS.length*2-2?'Bom domínio do Balcão. Falta ver o seu concelho, no Regulamento real.':'Reveja as camadas no Raio-X e o regulamento e repita.','muted'));const b=el_('button','Repetir os casos');b.type='button';b.onclick=()=>{ci=0;cp=0;cv=null;ca=null;casos()};B.append(b);return}
+ const [t,h,v,as,ac,ex]=CASOS[ci],d=el_('div',null,'caso');
+ d.append(el_('p','Caso '+(ci+1)+' de '+CASOS.length+': '+t,'rot'),el_('blockquote',h),el_('p','1. A pretensão é viável?'));
+ const VN=['Viável','Condicionado','Inviável, em regra'],w=el_('div',null,'ctl');
+ VN.forEach((n,q)=>{const b=el_('button',n);b.type='button';if(cv!=null){b.disabled=true;if(q===v)b.classList.add('certa');else if(q===cv)b.classList.add('errada')}b.onclick=()=>{cv=q;if(q===v)cp++;casos()};w.append(b)});d.append(w);
+ if(cv!=null){d.append(el_('p','2. Em que artigo assenta a decisão?'));const w2=el_('div',null,'ctl');
+  as.forEach(n=>{const a=ARTS[n],b=el_('button','Art. '+n+'.º · '+a[1]);b.type='button';if(ca!=null){b.disabled=true;if(n===ac)b.classList.add('certa');else if(n===ca)b.classList.add('errada')}b.onclick=()=>{ca=n;if(n===ac)cp++;casos()};w2.append(b)});d.append(w2)}
+ if(ca!=null){d.append(el_('p',(cv===v?'Decisão certa. ':'A decisão certa era «'+VN[v].toLowerCase()+'». ')+(ca===ac?'Artigo certo. ':'O artigo certo era o '+ac+'.º. ')+ex,'aviso'));
+  const nx=el_('button',ci+1<CASOS.length?'Caso seguinte':'Ver pontuação');nx.type='button';nx.onclick=()=>{ci++;cv=null;ca=null;casos()};d.append(nx);d.append(botaoArt(ARTS[ac]))}
+ B.append(d)}
+function terreno(r){lote=r;rx=0;rxP=null;balcao();raiox()}
+missoes();quiz();balcao();raiox();casos();
 dash.draw('mapa',el=>{const d=dash.data('geo');
  if(d.status!=='loading')el.classList.remove('dash-skeleton');
  if(d.status!=='ok'){el.textContent=d.status==='error'?'Não foi possível carregar o mapa.':'—';return}
- const g=d.data,w=el.clientWidth||600,H=Math.round(Math.min(680,Math.max(380,w*1.05)));
+ const g=d.data;GG=g;const w=el.clientWidth||600,H=Math.round(Math.min(680,Math.max(380,w*1.05)));
  const all=g.land.flat(2),[x0,x1]=d3.extent(all,p=>p[0]),[y0,y1]=d3.extent(all,p=>p[1]);
  const k0=Math.min(w/(x1-x0),H/(y1-y0)),full={x:(x0+x1)/2,y:(y0+y1)/2,k:k0};
  if(!V)V={...full};
