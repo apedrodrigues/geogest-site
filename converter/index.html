@@ -4990,5 +4990,6 @@ if (typeof module !== 'undefined') {
 })();
 
 </script>
+<script>document.querySelectorAll(".brand img.logo").forEach(function(i){i.style.cursor="pointer";i.setAttribute("role","link");i.setAttribute("tabindex","0");i.title="Recarregar o conversor";function go(){try{history.scrollRestoration="manual"}catch(x){}if(location.hash){history.replaceState(null,"",location.pathname+location.search)}window.scrollTo(0,0);location.reload()}i.addEventListener("click",go);i.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})})</script>
 </body>
 </html>
