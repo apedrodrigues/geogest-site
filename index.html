@@ -48,7 +48,7 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#topo" aria-label="GeoGest, início"><svg class="lh" viewBox="0 0 1390 470" role="img" aria-hidden="true"><use href="#lh"/></svg></a>
+    <a class="logo" href="index.html" aria-label="GeoGest, início"><svg class="lh" viewBox="0 0 1390 470" role="img" aria-hidden="true"><use href="#lh"/></svg></a>
     <button class="mb" id="mb" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav id="nav" aria-label="Principal"><a href="#raiox">Raio-X</a><a href="#servicos">Serviços</a><a href="#como">Como funciona</a><a href="#guias">Guias</a><a href="#faq">FAQ</a><a href="#pdm-gta">PDM GTA VI</a><a href="#glossario">Glossário</a><a href="/converter/">Conversor SIG</a><a class="btn" href="#contacto">Sessão gratuita</a></nav>
   </div>
@@ -330,5 +330,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
 <script src="app.js"></script>
+<script>document.querySelectorAll("a.logo").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();try{history.scrollRestoration="manual"}catch(x){}var u=location.pathname+location.search;if(location.hash){history.replaceState(null,"",u)}window.scrollTo(0,0);location.reload()})})</script>
 </body>
 </html>
