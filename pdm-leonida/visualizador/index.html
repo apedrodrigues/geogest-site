@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Visualizador do PDM de Leonida | GeoGest</title>
+<meta name="description" content="Visualizador da cartografia do PDM de Leonida, com camadas que se ligam e desligam: ordenamento, condicionantes, riscos e adaptação. Exercício de fã, sem valor legal.">
+<link rel="icon" type="image/svg+xml" href="../../imagens/simbolo-reduzido.svg">
+<link rel="alternate" hreflang="pt-PT" href="./">
+<link rel="alternate" hreflang="en" href="en.html">
+<style>
+@font-face{font-family:B;src:url(bebas.ttf)}
+:root{--bg:#1b0f3b;--pn:#22123d;--ln:#4b2a6e;--tx:#fff1e0;--mu:#b7a6d4;--y:#ffd166;--p:#ff2e88;--t:#2de2c5}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;display:flex}
+#side{width:340px;max-width:92vw;background:var(--pn);border-right:1px solid var(--ln);display:flex;flex-direction:column;z-index:5}
+#side header{padding:12px 14px 8px;border-bottom:1px solid var(--ln)}
+h1{font:400 26px/1 B,Impact,sans-serif;margin:0;color:var(--p);letter-spacing:.03em}
+h1 small{display:block;font:400 15px/1.2 B,Impact,sans-serif;color:var(--t);letter-spacing:.05em;margin-top:3px}
+.nav{display:flex;gap:10px;margin-top:6px;font-size:12px}.nav a{color:var(--y)}
+#views{display:flex;flex-wrap:wrap;gap:5px;padding:8px 14px;border-bottom:1px solid var(--ln)}
+#views button,.btn{background:#2d1a4f;color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:5px 9px;font:inherit;font-size:12px;cursor:pointer}
+#views button:hover,.btn:hover{border-color:var(--t)}
+#views button.on{border-color:var(--y);color:var(--y)}
+#layers{overflow:auto;flex:1;padding:4px 0 14px}
+.grp{margin:0}
+.grp>h2{font:400 17px B,Impact,sans-serif;letter-spacing:.05em;color:var(--y);margin:0;padding:9px 14px 3px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.grp>h2 span.a{color:var(--t);width:10px;display:inline-block}
+.grp>h2 .gg{margin-left:auto;font:12px system-ui;color:var(--mu)}
+.lay{padding:3px 14px 3px 14px}
+.lr{display:flex;align-items:center;gap:7px}
+.lr label{display:flex;align-items:center;gap:7px;flex:1;cursor:pointer;min-width:0}
+.lr label span.n{overflow:hidden;text-overflow:ellipsis}
+input[type=checkbox]{accent-color:var(--p);width:16px;height:16px;flex:none;margin:0}
+.ib{background:none;border:0;color:var(--mu);cursor:pointer;padding:2px 4px;font-size:13px}
+.ib:hover{color:var(--t)}
+.cls{margin:3px 0 4px 23px;padding-left:8px;border-left:1px solid var(--ln);display:none}
+.lay.open .cls,.lay.open .op{display:block}
+.cls label{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#e7dcf7;padding:1.5px 0;cursor:pointer}
+.sw{width:14px;height:14px;border-radius:3px;border:1px solid #fff4;flex:none}
+.sw.l{height:4px;border-radius:2px;border:0}.sw.pt{border-radius:50%}
+.op{display:none;margin:2px 0 4px 23px;font-size:11.5px;color:var(--mu)}
+.op input{width:120px;vertical-align:middle;accent-color:var(--t)}
+.ld{font-size:11px;color:var(--mu)}
+#map{position:relative;flex:1;min-width:0;background:#120a2b}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.drag{cursor:grabbing}
+.ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.ctl button{width:38px;height:38px;font-size:19px;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:8px;cursor:pointer}
+.ctl button:hover{border-color:var(--t)}
+#sb{position:absolute;left:12px;bottom:12px;font-size:11px;color:var(--mu);background:#120a2bcc;padding:4px 8px;border-radius:6px;z-index:3;display:flex;gap:12px;align-items:center}
+#bar{height:5px;border:2px solid var(--tx);border-top:0;display:inline-block;vertical-align:middle;margin-right:6px}
+#info{position:absolute;right:58px;top:10px;width:min(320px,calc(100% - 80px));max-height:60%;overflow:auto;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:12.5px;z-index:3;display:none}
+#info h3{margin:0 0 6px;font:400 16px B,Impact,sans-serif;color:var(--y);letter-spacing:.05em}
+#info .it{border-top:1px solid var(--ln);padding:6px 0}
+#info .it b{color:var(--t)}
+#info .x{position:absolute;right:6px;top:4px}
+#foot{position:absolute;left:12px;top:10px;font-size:11px;color:var(--mu);background:#120a2bcc;padding:4px 8px;border-radius:6px;z-index:2;max-width:55%}
+#tg{display:none;position:absolute;left:10px;top:10px;z-index:4;padding:9px 13px;font-size:14px;background:var(--pn);color:var(--tx);border:1px solid var(--y);border-radius:8px}
+#spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mu);font-size:13px;display:none;z-index:2}
+@media(max-width:760px){
+ #side{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;height:52vh;border-right:0;border-top:1px solid var(--ln);transform:translateY(100%);transition:transform .25s}
+ body.open #side{transform:none}
+ #tg{display:block}#foot{display:none}
+ #info{top:56px;right:10px;width:calc(100% - 20px)}
+ .ctl{top:auto;bottom:calc(10px + 4px);right:10px}
+ body.open .ctl{bottom:calc(52vh + 10px)}
+ #sb{bottom:10px}body.open #sb{bottom:calc(52vh + 10px)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<aside id="side">
+ <header>
+  <h1 id="t1"></h1>
+  <div class="nav"><a id="back" href="../"></a><a id="lng" href="en.html"></a></div>
+ </header>
+ <div id="views"></div>
+ <div id="layers"></div>
+</aside>
+<main id="map">
+ <canvas id="cv"></canvas>
+ <div id="foot"></div>
+ <button id="tg"></button>
+ <div class="ctl"><button id="zi" aria-label="+">+</button><button id="zo" aria-label="−">−</button><button id="zr" aria-label="reset">⌂</button><button id="bgb" aria-label="fundo" title="">◐</button></div>
+ <div id="sb"><span><i id="bar"></i><span id="sbt"></span></span><span id="xy"></span></div>
+ <div id="info"></div>
+ <div id="spin"></div>
+</main>
+</div>
+<script>
+const L=document.documentElement.lang==='en'?'en':'pt';
+const T={
+pt:{title:'Visualizador do PDM de Leonida',sub:'Cartografia por camadas',back:'← Mapa e jogo',lng:'English',views:'Vistas',all:'Tudo',none:'Nada',op:'Opacidade',solo:'Só esta camada',clk:'Toque ou clique no mapa para consultar',nothing:'Sem elementos neste ponto nas camadas ligadas.',open:'Camadas',close:'Fechar',loading:'A carregar…',bg:'Fundo claro/escuro',foot:'Exercício de fã, não oficial, sem valor legal. Dados: Open GTA 6 Map (CC BY 4.0), leonida_gis, OpenGTAMap (ODbL). Coordenadas locais em metros.',m:'m',km:'km',desc:'Visualizador da cartografia do PDM de Leonida, com camadas que se ligam e desligam: ordenamento, condicionantes, riscos e adaptação. Exercício de fã, sem valor legal.'},
+en:{title:'Leonida PDM map viewer',sub:'Layered cartography',back:'← Map and game',lng:'Português',views:'Views',all:'All',none:'None',op:'Opacity',solo:'Only this layer',clk:'Tap or click the map to query',nothing:'No features at this point in the visible layers.',open:'Layers',close:'Close',loading:'Loading…',bg:'Light/dark background',foot:'Fan exercise, unofficial, no legal value. Data: Open GTA 6 Map (CC BY 4.0), leonida_gis, OpenGTAMap (ODbL). Local coordinates in metres.',m:'m',km:'km',desc:'Viewer for the Leonida PDM cartography with layers you can switch on and off: land-use plan, constraints, risks and adaptation. A fan exercise with no legal value.'}}[L];
+const $=id=>document.getElementById(id);
+// ---------- configuração das camadas ----------
+const Q={EC:['Espaços centrais','Central areas','#ff2e88'],EH:['Espaços habitacionais','Residential areas','#ff8a5c'],BD:['Espaços urbanos de baixa densidade','Low-density urban areas','#ffd166'],AE:['Espaços de atividades económicas','Economic activity areas','#e85d4a'],UET:['Uso especial: turístico','Special use: tourism','#ffb3d1'],UEE:['Uso especial: equipamento','Special use: facilities','#b967ff'],UEI:['Uso especial: infraestrutura estruturante','Special use: structuring infrastructure','#7b4fbf'],V:['Espaços verdes','Green spaces','#3ebe78'],AR:['Aglomerados rurais','Rural settlements','#5b2a86'],AED:['Áreas de edificação dispersa','Dispersed building areas','#9d6fd1'],EI:['Equipamentos, infraestruturas e solo pavimentado','Facilities, infrastructure and paved land','#d0c4e0'],NP:['Espaços naturais e paisagísticos','Natural and landscape areas','#96e0d2'],AF:['Agrícola ou florestal: uso a confirmar','Agricultural or forestry: use to be confirmed','#fff1e0']};
+const C=(arr)=>arr.map(([v,pt,en,c])=>({v,pt,en,c}));
+const LAYERS=[
+{g:'base',gp:'Base',ge:'Base'},
+{id:'terra',g:'base',pt:'Terra emersa',en:'Land',geom:'poly',style:{fill:'#2a1850',stroke:null},on:1},
+{id:'concelhos',g:'base',pt:'Concelhos (limites e nomes)',en:'Municipalities (limits and names)',geom:'poly',style:{fill:null,stroke:'#8f78c8',w:1.2,dash:[6,4]},label:'county',on:1},
+{id:'vias',g:'base',pt:'Rede viária',en:'Road network',geom:'line',key:'kind',classes:C([['highway','Autoestrada / via rápida','Motorway / expressway','#ffd166'],['main','Via principal','Main road','#ff8a5c'],['street','Rua','Street','#8f7ec0'],['minor','Via local','Local road','#5d4a8f']]),w:{highway:1.5,main:1,street:.5,minor:.35},on:1},
+{id:'ferrovia',g:'base',pt:'Ferrovia',en:'Railway',geom:'line',style:{stroke:'#2de2c5',w:1.4,dash:[7,4]},on:0},
+{id:'estacoes_paragens',g:'base',pt:'Estações e paragens',en:'Stations and stops',geom:'pt',key:'category',classes:C([['train-stations','Estações ferroviárias','Railway stations','#2de2c5'],['bus-stops','Paragens de autocarro','Bus stops','#ffd166']]),r:{'train-stations':4.5,'bus-stops':2},on:0},
+{g:'ord',gp:'Ordenamento',ge:'Land-use plan'},
+{id:'PO_classificacao_qualificacao',g:'ord',pt:'Classificação e qualificação do solo',en:'Land classification and qualification',geom:'poly',key:'sigla',classes:Object.entries(Q).map(([v,[pt,en,c]])=>({v,pt:v+' · '+pt,en:v+' · '+en,c})),alpha:.85,on:1},
+{id:'PO_perimetros_urbanos',g:'ord',pt:'Perímetros urbanos',en:'Urban perimeters',geom:'poly',style:{fill:null,stroke:'#fff1e0',w:1.4},label:'lugar',lmin:.03,on:0},
+{id:'PO_UOPG',g:'ord',pt:'UOPG',en:'UOPG (operational planning units)',geom:'poly',key:'uopg',classes:C([['UOPG 1','UOPG 1 · Interface de Vice City Central','UOPG 1 · Vice City Central interface','#ffd166'],['UOPG 2','UOPG 2 · Reabilitação de Port Gellhorn','UOPG 2 · Port Gellhorn rehabilitation','#2de2c5'],['UOPG 3','UOPG 3 · Resiliência das Keys','UOPG 3 · Keys resilience','#ff2e88']]),style:{fill:null,w:2.2,dash:[8,5]},label:'uopg',on:0},
+{id:'PO_estrutura_ecologica',g:'ord',pt:'Estrutura ecológica municipal',en:'Municipal ecological structure',geom:'poly',key:'nivel',classes:C([['fundamental','Nível fundamental','Fundamental level','#1f9e5c'],['complementar','Nível complementar','Complementary level','#9be58e']]),alpha:.6,on:0},
+{g:'con',gp:'Condicionantes',ge:'Constraints'},
+{id:'PC_condicionantes',g:'con',pt:'Servidões e restrições de utilidade pública',en:'Easements and public-utility restrictions',geom:'poly',key:'tipo',classes:C([
+['Leito e margem das águas (Lei 54/2005)','Leito e margem das águas (Lei 54/2005)','Bed and margin of the waters (Law 54/2005)','#3aa0ff'],
+['REN simulada (após exclusões)','REN simulada (após exclusões)','Simulated REN (after exclusions)','#17b890'],
+['Reserva Agrícola Nacional simulada: solos planos fora dos perímetros','RAN simulada: solos planos fora dos perímetros','Simulated RAN: flat soils outside the perimeters','#c9a227'],
+['APPS: perigosidade de incêndio rural alta e muito alta (simulada)','APPS: perigosidade de incêndio alta e muito alta','APPS: high and very high fire hazard (simulated)','#ff6b2c'],
+['Zonas de perigosidade de acidentes graves, SEVESO (simuladas)','Acidentes graves, SEVESO (simuladas)','Major accidents, SEVESO (simulated)','#e0334f'],
+['Servidão rodoviária non aedificandi','Servidão rodoviária non aedificandi','Road easement, non aedificandi','#ffd166'],
+['Servidão ferroviária non aedificandi','Servidão ferroviária non aedificandi','Railway easement, non aedificandi','#2de2c5'],
+['Servidão aeronáutica (simulada, 500 m)','Servidão aeronáutica (simulada, 500 m)','Aeronautical easement (simulated, 500 m)','#b967ff'],
+['Estabelecimento prisional (simulada, 300 m)','Estabelecimento prisional (simulada, 300 m)','Prison establishment (simulated, 300 m)','#d0c4e0']]),alpha:.7,on:0},
+{id:'PC_REN_tipologias',g:'con',pt:'REN: tipologias',en:'REN: typologies',geom:'poly',key:'tipologia',classes:C([
+['Águas do mar: margem (50 m)','Águas do mar: margem (50 m)','Sea waters: margin (50 m)','#3aa0ff'],['Praias','Praias','Beaches','#ffe29a'],['Lagos: leito','Lagos: leito','Lakes: bed','#1f6fd1'],['Lagos: margem (30 m)','Lagos: margem (30 m)','Lakes: margin (30 m)','#58b8ff'],['Lagos: faixa de proteção (100 m)','Lagos: faixa de proteção (100 m)','Lakes: protection strip (100 m)','#9bd4ff'],['Zonas ameaçadas pelo mar (cota < 2 m)','Zonas ameaçadas pelo mar (cota < 2 m)','Areas threatened by the sea (elevation < 2 m)','#2de2c5'],['Zonas ameaçadas pelas cheias (cota < 2 m, interior)','Zonas ameaçadas pelas cheias (cota < 2 m, interior)','Areas threatened by floods (elevation < 2 m, inland)','#7be0a8'],['Instabilidade de vertentes (declive > 30 %)','Instabilidade de vertentes (declive > 30 %)','Slope instability (gradient > 30 %)','#c78b3d']]),alpha:.75,on:0},
+{id:'PC_REN_exclusoes',g:'con',pt:'REN: áreas excluídas',en:'REN: excluded areas',geom:'poly',style:{fill:'#ffffff',stroke:'#fff1e0',w:1.2},alpha:.6,on:0},
+{id:'PC_perigosidade_incendio',g:'con',pt:'Perigosidade de incêndio rural',en:'Rural fire hazard',geom:'poly',key:'classe',classes:C([['média','Média','Medium','#ffe066'],['alta','Alta','High','#ff9f1c'],['muito alta','Muito alta','Very high','#e63946'],['faixa de gestão de combustível','Faixa de gestão de combustível','Fuel management strip','#2de2c5']]),alpha:.8,on:0},
+{g:'ris',gp:'Riscos e proteção civil',ge:'Risks and civil protection'},
+{id:'PR_riscos',g:'ris',pt:'Riscos naturais e tecnológicos',en:'Natural and technological risks',geom:'poly',key:'id',classes:C([
+['costa','Galgamentos e inundação costeira (cota < 2 m)','Coastal overtopping and flooding (elevation < 2 m)','#2de2c5'],['cheias','Cheias em zonas baixas interiores','Floods in low inland areas','#3aa0ff'],['pluvial','Inundação urbana por águas pluviais','Urban stormwater flooding','#7a5cff'],['cen1','Cenário exploratório: mar + 1 m','Exploratory scenario: sea + 1 m','#ffffff'],['fogo','Incêndio rural: perigosidade alta e muito alta','Rural fire: high and very high hazard','#ff6b2c'],['vertentes','Instabilidade de vertentes','Slope instability','#c78b3d'],['sev1','SEVESO: 1.ª zona de perigosidade','SEVESO: 1st hazard zone','#e0334f'],['sev2','SEVESO: 2.ª zona de perigosidade','SEVESO: 2nd hazard zone','#ff8fa3']]),alpha:.55,on:0},
+{id:'PR_equipamentos_sensiveis',g:'ris',pt:'Equipamentos sensíveis',en:'Sensitive facilities',geom:'pt',key:'tipo',classes:C([['ensino','Ensino','Education','#ffd166'],['proteção civil e segurança','Proteção civil e segurança','Civil protection and security','#2de2c5']]),r:{ensino:6,'proteção civil e segurança':6},on:0},
+{id:'PR_pontos_encontro',g:'ris',pt:'Pontos de encontro',en:'Assembly points',geom:'pt',style:{fill:'#3ebe78',stroke:'#fff1e0'},r:7,label:'lugar',lmin:.12,on:0},
+{g:'ada',gp:'Adaptação climática',ge:'Climate adaptation'},
+{id:'PR_adaptacao',g:'ada',pt:'Respostas de adaptação',en:'Adaptation responses',geom:'poly',key:'resposta',classes:C([['proteger','Proteger','Protect','#3aa0ff'],['acomodar','Acomodar','Accommodate','#ffd166'],['recuar','Recuar','Retreat','#ff8a5c'],['natureza','Soluções baseadas na natureza','Nature-based solutions','#3ebe78']]),alpha:.7,on:0}
+];
+const LY=LAYERS.filter(l=>l.id);
+const VIEWS=[
+{pt:'Ordenamento',en:'Land-use plan',l:['terra','concelhos','vias','PO_classificacao_qualificacao','PO_perimetros_urbanos','PO_UOPG']},
+{pt:'Condicionantes',en:'Constraints',l:['terra','concelhos','vias','PC_condicionantes']},
+{pt:'REN',en:'REN',l:['terra','concelhos','PC_REN_tipologias','PC_REN_exclusoes']},
+{pt:'Incêndio',en:'Fire',l:['terra','concelhos','vias','PC_perigosidade_incendio']},
+{pt:'Riscos',en:'Risks',l:['terra','concelhos','vias','PR_riscos','PR_equipamentos_sensiveis','PR_pontos_encontro']},
+{pt:'Adaptação',en:'Adaptation',l:['terra','concelhos','vias','PR_adaptacao']},
+{pt:'Mobilidade',en:'Mobility',l:['terra','concelhos','vias','ferrovia','estacoes_paragens']}
+];
+const nm=o=>o[L];
+// ---------- estado ----------
+const S={dark:true,view:null};
+let W=0,H=0,dpr=1,cv=$('cv'),cx_=cv.getContext('2d');
+const FIT={cx:-3565,cy:725,k:.04};
+let V={cx:FIT.cx,cy:FIT.cy,k:FIT.k};
+LY.forEach(l=>{l.vis=!!l.on;l.op=l.alpha??1;l.data=null;l.loading=false;l.off=new Set();});
+// ---------- dados ----------
+function mkPath(coords,t,p){
+ const ring=r=>{p.moveTo(r[0][0],r[0][1]);for(let i=1;i<r.length;i++)p.lineTo(r[i][0],r[i][1]);};
+ if(t==='Polygon')coords.forEach(ring);
+ else if(t==='MultiPolygon')coords.forEach(po=>po.forEach(ring));
+ else if(t==='LineString')ring(coords);
+ else if(t==='MultiLineString')coords.forEach(ring);
+}
+function bboxOf(c,t){let a=1e9,b=1e9,d=-1e9,e=-1e9;const f=pt=>{if(pt[0]<a)a=pt[0];if(pt[0]>d)d=pt[0];if(pt[1]<b)b=pt[1];if(pt[1]>e)e=pt[1]};
+ const w=x=>typeof x[0]==='number'?f(x):x.forEach(w);w(c);return[a,b,d,e]}
+async function load(l){
+ if(l.data||l.loading)return;l.loading=true;upd();
+ try{
+  const r=await fetch('d/'+l.id+'.json');const j=await r.json();
+  l.data=j;l.groups={};
+  j.forEach(f=>{f.bb=bboxOf(f.c,f.t);const k=l.key?String(f.p[l.key]):'_';f.k=k;(l.groups[k]||(l.groups[k]={p:new Path2D(),n:0})).p&&mkPath(f.c,f.t,l.groups[k].p);l.groups[k].n++;});
+  if(l.label){j.forEach(f=>{f.lab=(f.bb[0]+f.bb[2])/2;f.lab2=(f.bb[1]+f.bb[3])/2;});}
+ }catch(e){console.error(l.id,e)}
+ l.loading=false;upd();draw();
+}
+// ---------- desenho ----------
+let bgc={d:['#120a2b','#2a1850'],l:['#e8e2f2','#fbf8ff']};
+function draw(){
+ const x=cx_;x.setTransform(1,0,0,1,0,0);x.fillStyle=S.dark?bgc.d[0]:bgc.l[0];x.fillRect(0,0,cv.width,cv.height);
+ const k=V.k;
+ for(const l of LY){
+  if(!l.vis||!l.data)continue;
+  x.setTransform(k*dpr,0,0,-k*dpr,(W/2-V.cx*k)*dpr,(H/2+V.cy*k)*dpr);
+  x.globalAlpha=l.op;
+  const st=l.style||{},px=1/k;
+  if(l.geom==='pt'){
+   x.setTransform(dpr,0,0,dpr,0,0);
+   for(const f of l.data){if(l.off.has(f.k))continue;const c=f.c;const sx=(c[0]-V.cx)*k+W/2,sy=-(c[1]-V.cy)*k+H/2;if(sx<-20||sy<-20||sx>W+20||sy>H+20)continue;
+    const cls=l.classes&&l.classes.find(q=>q.v===f.k);const r=typeof l.r==='object'?(l.r[f.k]||4):l.r||4;
+    x.beginPath();x.arc(sx,sy,r,0,6.2832);x.fillStyle=st.fill||(cls?cls.c:'#fff');
+    if(l.id==='PR_equipamentos_sensiveis'&&f.p.exposto)x.fillStyle='#ff2e5a';
+    x.fill();x.lineWidth=1.4;x.strokeStyle=st.stroke||(S.dark?'#120a2b':'#fff');x.stroke();}
+   x.globalAlpha=1;labels(l);continue;
+  }
+  const keys=l.classes?l.classes.map(c=>c.v):['_'];
+  for(const kk of keys){
+   if(l.off.has(kk))continue;const g=l.groups[kk];if(!g)continue;
+   const cls=l.classes&&l.classes.find(q=>q.v===kk);const col=cls?cls.c:null;
+   if(l.geom==='poly'){
+    const fillc=st.fill!==undefined?st.fill:col;
+    if(fillc){x.fillStyle=l.id==='terra'?(S.dark?bgc.d[1]:bgc.l[1]):fillc;x.fill(g.p,'evenodd');}
+    const sc=st.stroke!==undefined?st.stroke:null;
+    if(l.id==='PO_classificacao_qualificacao'){x.lineWidth=.6*px;x.strokeStyle=S.dark?'#120a2b99':'#ffffffaa';x.stroke(g.p)}
+    else if(sc||(!st.fill&&col&&st.w)){x.lineWidth=(st.w||1)*px;x.strokeStyle=sc||col;if(st.dash)x.setLineDash(st.dash.map(d=>d*px));else x.setLineDash([]);x.stroke(g.p);x.setLineDash([])}
+    else if(!fillc&&col){x.lineWidth=(st.w||1.5)*px;x.strokeStyle=col;x.setLineDash((st.dash||[]).map(d=>d*px));x.stroke(g.p);x.setLineDash([])}
+   }else{
+    x.lineWidth=(l.w?l.w[kk]:st.w||1)*px;x.strokeStyle=col||st.stroke;x.lineCap='round';x.lineJoin='round';
+    if(st.dash)x.setLineDash(st.dash.map(d=>d*px));else x.setLineDash([]);x.stroke(g.p);x.setLineDash([]);
+   }
+  }
+  x.globalAlpha=1;labels(l);
+ }
+ sb();
+}
+function labels(l){
+ if(!l.label||!l.data)return;const k=V.k;if(l.lmin&&k<l.lmin)return;
+ const x=cx_;x.setTransform(dpr,0,0,dpr,0,0);x.font='600 12px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+ for(const f of l.data){if(l.off.has(f.k))continue;const sx=(f.lab??f.c?.[0]??0),sy=0;
+  const wx=f.lab!==undefined?f.lab:f.c[0],wy=f.lab2!==undefined?f.lab2:f.c[1];
+  const px=(wx-V.cx)*k+W/2,py=-(wy-V.cy)*k+H/2;if(px<0||py<0||px>W||py>H)continue;
+  const tx=String(f.p[l.label]).replace(/^./,m=>m);
+  x.lineWidth=3;x.strokeStyle=S.dark?'#120a2b':'#fff';x.strokeText(tx,px,py);x.fillStyle=S.dark?'#fff1e0':'#1b0f3b';x.fillText(tx,px,py);}
+}
+// ---------- escala e coordenadas ----------
+function sb(){
+ const nice=[10,20,50,100,200,500,1000,2000,5000];let m=nice[0];for(const n of nice){if(n*V.k>=70){m=n;break;}m=n;}
+ $('bar').style.width=(m*V.k)+'px';$('sbt').textContent=m>=1000?(m/1000)+' '+T.km:m+' '+T.m;
+}
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();const wx=(e.clientX-r.left-W/2)/V.k+V.cx,wy=-(e.clientY-r.top-H/2)/V.k+V.cy;$('xy').textContent=Math.round(wx)+', '+Math.round(wy)+' m'});
+// ---------- interação ----------
+let ptrs=new Map(),last=null,moved=0,dist0=0,k0=0;
+function resize(){const r=$('map').getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;draw()}
+addEventListener('resize',resize);
+function fit(){const sk=Math.min(W/12500,H/18000)*.97;V={cx:FIT.cx,cy:FIT.cy,k:sk};V.min=sk*.8;}
+function zoomAt(f,px,py){const nk=Math.max(V.min||.03,Math.min(4,V.k*f));f=nk/V.k;
+ const wx=(px-W/2)/V.k+V.cx,wy=-(py-H/2)/V.k+V.cy;V.k=nk;V.cx=wx-(px-W/2)/nk;V.cy=wy+(py-H/2)/nk;draw();hash()}
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];cv.classList.add('drag');
+ if(ptrs.size===2){const a=[...ptrs.values()];dist0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);k0=V.k}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);
+ if(ptrs.size===2){ptrs.set(e.pointerId,[e.clientX,e.clientY]);const a=[...ptrs.values()];const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);const r=cv.getBoundingClientRect();
+  const mx=(a[0][0]+a[1][0])/2-r.left,my=(a[0][1]+a[1][1])/2-r.top;moved=99;zoomAt(Math.max(.2,Math.min(5,k0*d/dist0/V.k)),mx,my);return}
+ const dx=e.clientX-p[0],dy=e.clientY-p[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+ V.cx-=dx/V.k;V.cy+=dy/V.k;draw();});
+function up(e){const was=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);cv.classList.remove('drag');if(was&&ptrs.size===0){hash();if(moved<6&&e.type==='pointerup'){const r=cv.getBoundingClientRect();identify(e.clientX-r.left,e.clientY-r.top)}}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('zi').onclick=()=>zoomAt(1.6,W/2,H/2);$('zo').onclick=()=>zoomAt(1/1.6,W/2,H/2);$('zr').onclick=()=>{fit();draw();hash()};
+$('bgb').onclick=()=>{S.dark=!S.dark;$('map').style.background=S.dark?'#120a2b':'#e8e2f2';draw()};
+// ---------- consulta ----------
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function identify(sx,sy){
+ const wx=(sx-W/2)/V.k+V.cx,wy=-(sy-H/2)/V.k+V.cy,out=[];const tol=7/V.k;
+ const x=cx_;x.setTransform(1,0,0,1,0,0);
+ for(const l of [...LY].reverse()){
+  if(!l.vis||!l.data||l.id==='terra')continue;
+  for(const f of l.data){
+   if(l.off.has(f.k))continue;const b=f.bb;if(wx<b[0]-tol||wx>b[2]+tol||wy<b[1]-tol||wy>b[3]+tol)continue;
+   let hit=false;
+   if(l.geom==='pt'){hit=Math.hypot(f.c[0]-wx,f.c[1]-wy)<10/V.k}
+   else{const p=new Path2D();mkPath(f.c,f.t,p);
+    if(l.geom==='poly')hit=x.isPointInPath(p,wx,wy,'evenodd');
+    else{x.lineWidth=10/V.k;hit=x.isPointInStroke(p,wx,wy)}}
+   if(hit){out.push([l,f]);if(l.geom==='poly'&&l.id!=='PC_condicionantes'&&l.id!=='PR_riscos'&&l.id!=='PC_REN_tipologias')break;}
+  }
+ }
+ const box=$('info');
+ const lab={rgb:0,id:0};
+ let h='<button class="ib x" id="xx">✕</button><h3>'+esc(T.clk.split(' ')[0]==='Toque'?'Consulta':'Query')+'</h3>';
+ if(!out.length)h+='<div class="it">'+T.nothing+'</div>';
+ for(const [l,f] of out.slice(0,10)){
+  const cls=l.classes&&l.classes.find(q=>q.v===f.k);
+  h+='<div class="it"><b>'+esc(nm({pt:l.pt,en:l.en}))+'</b>';
+  if(cls)h+='<br>'+esc(nm(cls));
+  const rest=Object.entries(f.p).filter(([k,v])=>v!==null&&v!==''&&!['rgb',l.key].includes(k)&&!(cls&&k===l.key));
+  if(rest.length)h+='<br><span style="color:var(--mu)">'+rest.map(([k,v])=>esc(k)+': '+esc(typeof v==='number'?(Math.round(v*100)/100):v)).join(' · ')+'</span>';
+  h+='</div>';}
+ box.innerHTML=h;box.style.display='block';$('xx').onclick=()=>box.style.display='none';
+}
+// ---------- painel ----------
+function upd(){
+ for(const l of LY){const r=document.getElementById('lay-'+l.id);if(!r)continue;r.querySelector('input.m').checked=l.vis;
+  r.querySelector('.ld').textContent=l.loading?T.loading:'';}
+ $('spin').style.display=LY.some(l=>l.loading)?'block':'none';$('spin').textContent=T.loading;
+ document.querySelectorAll('.vb').forEach((b,i)=>b.classList.toggle('on',S.view===i));
+}
+function setVis(l,v){l.vis=v;if(v)load(l);draw();upd();hash();}
+function build(){
+ $('t1').innerHTML=T.title+'<small>'+T.sub+'</small>';$('back').textContent=T.back;$('lng').textContent=T.lng;$('foot').textContent=T.foot;$('tg').textContent='☰ '+T.open;
+ const v=$('views');v.innerHTML='';
+ VIEWS.forEach((vw,i)=>{const b=document.createElement('button');b.className='vb';b.textContent=nm(vw);b.onclick=()=>{LY.forEach(l=>{setVisQ(l,vw.l.includes(l.id))});S.view=i;fit0();draw();upd();hash();if(innerWidth<=760)document.body.classList.remove('open')};v.append(b)});
+ const all=document.createElement('button');all.className='btn';all.textContent=T.all;all.onclick=()=>{LY.forEach(l=>setVisQ(l,true));S.view=null;draw();upd();hash()};v.append(all);
+ const no=document.createElement('button');no.className='btn';no.textContent=T.none;no.onclick=()=>{LY.forEach(l=>setVisQ(l,l.id==='terra'));S.view=null;draw();upd();hash()};v.append(no);
+ const box=$('layers');box.innerHTML='';let gd=null;
+ for(const e of LAYERS){
+  if(!e.id){gd=document.createElement('div');gd.className='grp';gd.innerHTML='<h2><span class="a">▾</span>'+(L==='pt'?e.gp:e.ge)+'<span class="gg"></span></h2>';
+   gd.querySelector('h2').onclick=()=>{const c=gd0(gd);};const cur=gd;cur.querySelector('h2').onclick=()=>{cur.classList.toggle('shut');cur.querySelectorAll('.lay').forEach(x=>x.style.display=cur.classList.contains('shut')?'none':'');cur.querySelector('.a').textContent=cur.classList.contains('shut')?'▸':'▾'};
+   box.append(gd);continue;}
+  const l=e;const d=document.createElement('div');d.className='lay';d.id='lay-'+l.id;
+  let h='<div class="lr"><label><input type="checkbox" class="m"><span class="n">'+esc(nm(l))+'</span></label><span class="ld"></span>'+(l.classes||l.geom==='poly'?'<button class="ib ex" title="▾">▾</button>':'')+'<button class="ib so" title="'+T.solo+'">◎</button></div>';
+  h+='<div class="op">'+T.op+' <input type="range" min="10" max="100" value="'+Math.round(l.op*100)+'"></div>';
+  if(l.classes){h+='<div class="cls">'+l.classes.map((c,i)=>'<label><input type="checkbox" data-i="'+i+'" checked><span class="sw '+(l.geom==='line'?'l':l.geom==='pt'?'pt':'')+'" style="background:'+c.c+'"></span><span>'+esc(nm(c))+'</span></label>').join('')+'</div>';}
+  d.innerHTML=h;gd.append(d);
+  d.querySelector('input.m').onchange=ev=>setVis(l,ev.target.checked);
+  const ex=d.querySelector('.ex');if(ex)ex.onclick=()=>d.classList.toggle('open');
+  d.querySelector('.so').onclick=()=>{LY.forEach(q=>setVisQ(q,q===l||q.id==='terra'));S.view=null;draw();upd();hash()};
+  d.querySelector('input[type=range]').oninput=ev=>{l.op=ev.target.value/100;draw()};
+  d.querySelectorAll('.cls input').forEach(cb=>cb.onchange=()=>{const c=l.classes[+cb.dataset.i];if(cb.checked)l.off.delete(c.v);else l.off.add(c.v);draw()});
+ }
+}
+function gd0(){}
+function setVisQ(l,v){l.vis=v;if(v)load(l);}
+function fit0(){}
+function hash(){const ids=LY.filter(l=>l.vis).map(l=>l.id).join(',');history.replaceState(null,'','#l='+ids+'&v='+Math.round(V.cx)+','+Math.round(V.cy)+','+V.k.toFixed(4))}
+$('tg').onclick=()=>document.body.classList.toggle('open');
+// ---------- arranque ----------
+document.title=T.title;
+build();resize();fit();
+const hh=new URLSearchParams(location.hash.slice(1));
+if(hh.get('l')){const s=new Set(hh.get('l').split(','));LY.forEach(l=>{l.vis=s.has(l.id)});}
+if(hh.get('v')){const a=hh.get('v').split(',').map(Number);if(a.length===3&&a.every(isFinite)){V.cx=a[0];V.cy=a[1];V.k=Math.max(V.min,a[2])}}
+LY.filter(l=>l.vis).forEach(load);upd();draw();
+</script>
+</body>
+</html>
