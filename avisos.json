@@ -1,6 +1,18 @@
 {
-  "atualizado": "2026-12-23",
+  "atualizado": "2026-12-25",
   "avisos": [
+    {
+      "titulo": "eBUPi, prorrogação do mandato",
+      "texto": ": o Conselho de Ministros de 21 de dezembro de 2026 aprovou uma resolução que prorroga até 30 de junho de 2028 a estrutura de missão que expande o sistema de cadastro simplificado. Continuam os projetos de interoperabilidade e de atribuição do número de identificação do prédio, com a DGT, a Autoridade Tributária e o IRN. Aguarda publicação em Diário da República.",
+      "url": "https://portugal.gov.pt/gc25/governo/comunicados-do-conselho-de-ministros/comunicado-do-conselho-de-ministros-de-21-de-dezembro-de-2026",
+      "data": "2026-12-24"
+    },
+    {
+      "titulo": "PDM do Crato, suspensão parcial",
+      "texto": ": o Conselho de Ministros de 21 de dezembro de 2026 aprovou uma resolução que prorroga por um ano a suspensão parcial do plano diretor municipal e as medidas preventivas nas áreas do aproveitamento hidráulico do Crato (Barragem do Pisão). Quem tem terrenos nessa zona deve confirmar as limitações em vigor. Aguarda publicação em Diário da República.",
+      "url": "https://portugal.gov.pt/gc25/governo/comunicados-do-conselho-de-ministros/comunicado-do-conselho-de-ministros-de-21-de-dezembro-de-2026",
+      "data": "2026-12-24"
+    },
     {
       "titulo": "Eurocódigos Estruturais",
       "texto": ": o Conselho de Ministros de 11 de dezembro de 2026 aprovou um decreto-lei que torna obrigatória a aplicação dos Eurocódigos Estruturais nos projetos de edifícios, pontes e outras obras de engenharia civil, tanto em obras novas como na reabilitação de estruturas existentes. Quem vai construir ou reabilitar deve contar com estas regras nos projetos. Aguarda publicação em Diário da República.",
@@ -26,12 +38,6 @@
       "data": "2026-12-13"
     },
     {
-      "titulo": "Despacho n.º 13198/2026, de 29 de outubro",
-      "texto": ", declara a utilidade pública, com caráter de urgência, das expropriações dos bens imóveis e direitos a eles inerentes necessários à execução do «Troço Porto (Campanhã)-Aveiro (Oiã), Subtroço 3, da Linha Ferroviária de Alta Velocidade».",
-      "url": "https://diariodarepublica.pt/dr/detalhe/despacho/13198-2026-1187134373",
-      "data": "2026-11-23"
-    },
-    {
       "titulo": "BUPi",
       "texto": ", a gratuitidade da identificação e do registo de prédios rústicos ou mistos terminou a 30 de setembro de 2026. Desde 1 de outubro de 2026, por cada RGG realizada por técnicos habilitados, trabalhadores dos municípios e das entidades intermunicipais ou que lhes prestem serviços e estejam inscritos no BUPi para apoio ao cidadão, é devido: 15 € por RGG até à 9.ª; 10 € por RGG a partir da 10.ª. A RGG feita online, pelo próprio, na plataforma BUPi continua gratuita. A contagem faz-se pelo NIF do interessado.",
       "url": "https://bupi.gov.pt/en/frequently-asked-questions",
@@ -47,12 +53,6 @@
       "titulo": "RJUE",
       "texto": ": o Decreto-Lei n.º 108/2026, de 29 de maio, que revê o regime do licenciamento de operações urbanísticas, entrou em vigor a 1 de outubro de 2026, após prorrogação pelo Decreto-Lei n.º 155-B/2026, de 31 de julho. Os novos modelos de requerimento constam da Portaria n.º 320/2026/1.",
       "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/155-b-2026-1153967387",
-      "data": "2026-11-23"
-    },
-    {
-      "titulo": "BUPi",
-      "texto": ": o Decreto-Lei n.º 87/2026, de 15 de abril, procedeu à revisão do regime jurídico do sistema de informação cadastral simplificado e do Balcão Único do Prédio.",
-      "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/87-2026-1085738183",
       "data": "2026-11-23"
     },
     {
@@ -111,6 +111,18 @@
       "titulo": "Avisos GeoGest, dezembro de 2026",
       "publicado": "2026-12-13",
       "avisos": [
+        {
+          "titulo": "eBUPi, prorrogação do mandato",
+          "texto": ": o Conselho de Ministros de 21 de dezembro de 2026 aprovou uma resolução que prorroga até 30 de junho de 2028 a estrutura de missão que expande o sistema de cadastro simplificado. Continuam os projetos de interoperabilidade e de atribuição do número de identificação do prédio, com a DGT, a Autoridade Tributária e o IRN. Aguarda publicação em Diário da República.",
+          "url": "https://portugal.gov.pt/gc25/governo/comunicados-do-conselho-de-ministros/comunicado-do-conselho-de-ministros-de-21-de-dezembro-de-2026",
+          "data": "2026-12-24"
+        },
+        {
+          "titulo": "PDM do Crato, suspensão parcial",
+          "texto": ": o Conselho de Ministros de 21 de dezembro de 2026 aprovou uma resolução que prorroga por um ano a suspensão parcial do plano diretor municipal e as medidas preventivas nas áreas do aproveitamento hidráulico do Crato (Barragem do Pisão). Quem tem terrenos nessa zona deve confirmar as limitações em vigor. Aguarda publicação em Diário da República.",
+          "url": "https://portugal.gov.pt/gc25/governo/comunicados-do-conselho-de-ministros/comunicado-do-conselho-de-ministros-de-21-de-dezembro-de-2026",
+          "data": "2026-12-24"
+        },
         {
           "titulo": "Eurocódigos Estruturais",
           "texto": ": o Conselho de Ministros de 11 de dezembro de 2026 aprovou um decreto-lei que torna obrigatória a aplicação dos Eurocódigos Estruturais nos projetos de edifícios, pontes e outras obras de engenharia civil, tanto em obras novas como na reabilitação de estruturas existentes. Quem vai construir ou reabilitar deve contar com estas regras nos projetos. Aguarda publicação em Diário da República.",
