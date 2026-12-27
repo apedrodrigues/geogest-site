@@ -792,7 +792,7 @@ mark, .chip { font-weight: 600; }
     </div>
     <div class="gx-card ft-p" data-p="9" hidden>
       <h2>Curvas de nível a partir de um MDT</h2>
-      <p class="hint">Carregue um MDT em <b>ASCII Grid (.asc)</b>. Se tem GeoTIFF, IMG ou outro formato, converta-o antes (no QGIS: Exportar &gt; Guardar como… &gt; formato «Arc/Info ASCII Grid»). Gera uma camada de linhas com os campos COTA e TIPO (mestra ou normal), que pode exportar em DXF, SHP ou KML.</p>
+      <p class="hint">Carregue um MDT em <b>ASCII Grid (.asc)</b>. Se tem GeoTIFF, IMG ou outro formato, converta-o antes (no QGIS: Exportar &gt; Guardar como… &gt; formato «Arc/Info ASCII Grid»). Gera uma camada de linhas com os campos COTA e TIPO (mestra ou normal), que pode exportar em DXF, SHP ou CSV.</p>
       <div class="ft-row"><label class="field"><span>MDT (.asc)</span><input id="t9Fi" type="file" accept=".asc,.txt,text/plain"></label><label class="field"><span>Equidistância (m)</span><input id="t9Iv" type="text" value="5"></label><label class="field"><span>Curva mestra a cada N</span><input id="t9Ma" type="number" value="5" min="1"></label><label class="field"><span>Amostrar 1 em N células</span><input id="t9Ds" type="number" value="1" min="1"></label></div>
       <div class="ft-row"><label class="field"><span>Sistema de coordenadas do MDT</span><select id="t9Sys"><option value="3763">PT-TM06 / ETRS89 (EPSG:3763)</option><option value="25829">UTM 29N / ETRS89 (EPSG:25829)</option><option value="">Não definido</option></select></label><label class="chk"><input type="checkbox" id="t9Sm"> Suavizar (1 passagem)</label><button class="btn primary" id="t9Go" type="button">Gerar curvas</button></div>
       <p class="hint" id="t9Msg" role="status"></p>
@@ -3114,7 +3114,7 @@ if (typeof module !== 'undefined') {
     gRefresh(row, poly ? 'polygon' : 'line');
     if (L) { snap(L); L.rows.push(row); L.cur = row; S.aid = L.id; renderAll(); }
     else addDatasets([newDataset({ name, fields: poly ? [{ name: 'NOME', type: 'C' }, { name: 'AREA_M2', type: 'C' }, { name: 'AREA_HA', type: 'C' }, { name: 'PERIM_M', type: 'C' }] : [{ name: 'NOME', type: 'C' }, { name: 'COMP_M', type: 'C' }], rows: [row], prj: ds.prj, source: 'medicao', geom: poly ? 'polygon' : 'line', notes: ['Medições feitas sobre o mapa de fundo (planimétricas, sem valor cadastral).'] })]);
-    toast('Medição ' + n + ' guardada na camada «' + name + '». Pode exportá-la em DXF, SHP ou KML.', 'ok');
+    toast('Medição ' + n + ' guardada na camada «' + name + '». Pode exportá-la em DXF, SHP ou CSV.', 'ok');
     m.pts = []; m.cur = null; m.done = false; meaRes(); draw();
   }
   $('#tlMea').addEventListener('click', () => { if (!act()) { toast('Abra ou crie primeiro uma camada (com sistema de coordenadas) para medir sobre o mapa.', 'err'); return; } setTool('mea'); if ($('#mapwrap').getBoundingClientRect().height < 480) $('#lyMap').click(); });
@@ -5445,7 +5445,7 @@ if (typeof module !== 'undefined') {
       if (!rows.length) throw new Error('não foram geradas curvas.');
       addDatasets([newDataset({ name: 'curvas_nivel_' + slug(t9Grid.name), fields: [{ name: 'COTA', type: 'C' }, { name: 'TIPO', type: 'C' }], rows, prj, source: 'mdt', geom: 'line', notes: ['Curvas de nível geradas de ' + t9Grid.name + ' (equidistância ' + iv + ' m' + (ds > 1 ? ', MDT amostrado 1 em ' + ds : '') + (sm ? ', suavizadas' : '') + ')'] })]);
       const res = R.lines.length + ' curvas, ' + R.levels.length + ' cotas (' + fnum(R.levels[0], 1) + ' a ' + fnum(R.levels[R.levels.length - 1], 1) + ' m), equidistância ' + iv + ' m';
-      m.style.color = ''; m.textContent = res + '. Camada criada no editor; exporte-a em DXF, SHP ou KML. As curvas derivam do MDT e herdam a sua precisão.'; toast('Camada importada no editor.', 'ok');
+      m.style.color = ''; m.textContent = res + '. Camada criada no editor; exporte-a em DXF, SHP ou CSV. As curvas derivam do MDT e herdam a sua precisão.'; toast('Camada importada no editor.', 'ok');
       ftLog('Curvas de nível', t9Grid.name + ' (' + g.nc + '×' + g.nr + ')', res);
     } catch (e) { m.style.color = 'var(--bad)'; m.textContent = 'Erro: ' + e.message; }
   });
