@@ -72,8 +72,13 @@ $('procura').onsubmit = async ev => {
   $('bq').disabled = true; let L = [];
   try {
     if (Fonte.modo === 'direto') {
-      const j = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=pt-PT&polygon_geojson=1&polygon_threshold=0.0002&q=' + encodeURIComponent(q)).then(r => { if (!r.ok) throw 0; return r.json(); });
-      L = j.map(o => { const g = o.geojson, a = o.category === 'boundary' && g && (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : null), d = o.display_name.split(', '); return { d: o.display_name, t: o.name || d[0], s: d.slice(1).filter(x => !/^\d{4}(-\d{3})?$/.test(x)).slice(-3, -1).join(', ') || d[d.length - 1], c: a ? null : [+o.lon, +o.lat], e: o.place_rank >= 26 ? 5000 : 12000, g: a, p: [+o.lon, +o.lat] }; });
+      try {
+        const j = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=pt-PT&polygon_geojson=1&polygon_threshold=0.0002&q=' + encodeURIComponent(q)).then(r => { if (!r.ok) throw 0; return r.json(); });
+        L = j.map(o => { const g = o.geojson, a = o.category === 'boundary' && g && (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : null), d = o.display_name.split(', '); return { d: o.display_name, t: o.name || d[0], s: d.slice(1).filter(x => !/^\d{4}(-\d{3})?$/.test(x)).slice(-3, -1).join(', ') || d[d.length - 1], c: a ? null : [+o.lon, +o.lat], e: o.place_rank >= 26 ? 5000 : 12000, g: a, p: [+o.lon, +o.lat] }; });
+      } catch (e) { /* reserva: Photon, também sobre OpenStreetMap, mas sem limites administrativos */
+        const j = await fetch('https://photon.komoot.io/api/?limit=5&q=' + encodeURIComponent(q)).then(r => { if (!r.ok) throw 0; return r.json(); });
+        L = j.features.map(({ properties: p, geometry: g }) => { const n = p.name || [p.street, p.housenumber].filter(Boolean).join(' ') || q, s = [...new Set([p.city, p.county, p.state, p.country].filter(v => v && v !== n))]; return { d: [n, ...s].join(', '), t: n, s: s.slice(0, 2).join(', '), c: g.coordinates, p: g.coordinates, e: p.housenumber || p.street || p.osm_key === 'highway' ? 5000 : 12000 }; });
+      }
     } else {
       const k = plano(q), n = 2 ** 14, vis = new Set(); for (const s of SITIOS) if (plano(s.t).includes(k)) { L.push({ ...s, d: s.t + ', ' + s.s }); vis.add(s.t); }
       for (const i in OVAR.idx) { const [x, y] = i.split('/').map(Number), f = await Fonte.ficha(14, x, y); for (const p of f.lugares) if (p.n && plano(p.n).includes(k) && !vis.has(p.n)) { vis.add(p.n); L.push({ d: p.n, t: p.n, s: '', c: [lonDe((x + p.x / EXT) / n), latDe((y + p.y / EXT) / n)], e: 10000 }); } }
