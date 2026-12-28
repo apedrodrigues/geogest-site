@@ -546,3 +546,19 @@ header.gh .mb{display:none}
   .lay>p,.gp .fn p,.gp .fn,.cap{font-size:14px!important}
   .hero h1{font-size:clamp(38px,11.5vw,54px)}
 }
+
+
+/* Menu recolhido num botão no canto superior direito (página inicial) */
+.hcta,.mb .ml{display:none}
+@media(min-width:981px){
+  header.top:not(.gh) .wrap{position:relative}
+  header.top:not(.gh) .hcta{display:inline-flex;margin-left:auto;padding:10px 20px;font-size:13.5px;box-shadow:0 3px 0 #0f221a}
+  header.top:not(.gh) .mb{display:inline-flex;align-items:center;gap:8px;width:auto;padding:0 16px;font:700 13.5px var(--display)}
+  header.top:not(.gh) .mb svg{margin:0}
+  header.top:not(.gh) .mb .ml{display:inline}
+  header.top:not(.gh) .mb:hover,header.top:not(.gh) .mb[aria-expanded="true"]{background:var(--verde);color:var(--creme)}
+  header.top:not(.gh) nav{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,92vw);display:none;flex-direction:column;align-items:stretch;gap:2px;padding:8px;background:var(--creme);border:1.5px solid var(--verde);border-radius:16px;box-shadow:0 14px 32px rgba(15,34,26,.2);max-height:calc(100vh - 92px);overflow-y:auto}
+  header.top:not(.gh) nav.open{display:flex}
+  header.top:not(.gh) nav a:not(.btn){padding:12px 14px;border-radius:10px;font-size:15px}
+  header.top:not(.gh) nav .btn{display:none}
+}

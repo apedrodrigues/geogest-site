@@ -64,6 +64,9 @@ $('#tkb').onclick=()=>$('.tk').classList.toggle('p');
 /* Menu */
 $('#mb').onclick=()=>{const o=$('#nav').classList.toggle('open');$('#mb').setAttribute('aria-expanded',o)};
 $$('#nav a').forEach(a=>a.addEventListener('click',()=>{$('#nav').classList.remove('open');$('#mb').setAttribute('aria-expanded','false')}));
+const fechaMenu=()=>{$('#nav').classList.remove('open');$('#mb').setAttribute('aria-expanded','false')};
+document.addEventListener('click',e=>{if($('#nav').classList.contains('open')&&!e.target.closest('#nav,#mb'))fechaMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#nav').classList.contains('open')){fechaMenu();$('#mb').focus()}});
 
 /* Contadores */
 if(!RM&&'IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const t=+e.target.dataset.n,s=e.target.dataset.s,t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/1100);e.target.textContent=Math.round(t*(1-Math.pow(1-p,3)))+s;if(p<1)requestAnimationFrame(f)})(t0)}),{threshold:.6});$$('[data-n]').forEach(e=>io.observe(e))}
