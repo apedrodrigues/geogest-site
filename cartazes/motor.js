@@ -302,7 +302,7 @@ async function rodape(c, P, e, T, S) {
     letra(c, tx, al === 'right' ? x + bw : x, by - 1.7 * u, 2.9 * u, 700, T.tinta, al);
   }
   const lw = w - Lw - 6 * u; let yy = yl + 3.2 * u;
-  for (const s of ['Mapa: © colaboradores do OpenStreetMap (ODbL), OpenMapTiles e OpenFreeMap', cr && 'Relevo: Terrain Tiles (Mapzen), com SRTM, EU-DEM/Copernicus e outras fontes', 'Representação artística, sem valor cadastral ou legal · geogest.pt'].filter(Boolean)) { letra(c, s, x0 + .6 * u, yy, 2.35 * u, 500, T.leve, 'left', lw); yy += 3 * u; }
+  for (const s of ['Mapa: © colaboradores do OpenStreetMap (ODbL), OpenMapTiles e OpenFreeMap', cr && 'Relevo: Terrain Tiles (Mapzen), com SRTM, EU-DEM/Copernicus e outras fontes', 'Representação artística, sem valor cadastral ou legal · geogest.netlify.app'].filter(Boolean)) { letra(c, s, x0 + .6 * u, yy, 2.35 * u, 500, T.leve, 'left', lw); yy += 3 * u; }
 }
 let _g; function grao(cv, c) {
   if (!_g) { _g = document.createElement('canvas'); _g.width = _g.height = 256; const g = _g.getContext('2d'), d = g.createImageData(256, 256); let s = 7; for (let i = 0; i < d.data.length; i += 4) { s = s * 16807 % 2147483647; const v = s % 256; d.data[i] = d.data[i + 1] = d.data[i + 2] = v > 128 ? 255 : 0; d.data[i + 3] = Math.abs(v - 128) * .09; } g.putImageData(d, 0, 0); }
