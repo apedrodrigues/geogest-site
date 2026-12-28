@@ -67,6 +67,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:12px}legend{font-weight:80
 .nota{font-size:14px;color:var(--mu);margin:0}
 .largar{border:2px dashed var(--salvia);border-radius:14px;padding:16px;display:grid;gap:10px;background:#fffdf8}.largar.sobre{background:var(--lima)}
 input[type=range]{width:100%;height:44px;accent-color:var(--verde);margin:0}
+.impresso{background:var(--verde);color:var(--creme);border-radius:18px;padding:22px 20px;display:grid;gap:14px}.impresso h2{font-size:23px}.impresso p{margin:0}.impresso form{display:grid;gap:13px}.impresso .cx input,.impresso .cx select{color:var(--verde)}.impresso .nota{color:#C9D0C0}.impresso .msg{color:var(--verde)}.impresso .btn.f:hover{color:#1b1009}.aceito{display:flex;gap:11px;font-size:14px;line-height:1.45;align-items:flex-start;cursor:pointer}.aceito input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--coral)}
 .msg{margin:0;border-radius:12px;padding:12px 15px;font-size:15px;font-weight:600;background:var(--creme2);overflow-wrap:anywhere}.msg.bem{background:var(--lima)}.msg.mal{background:#f6c9b9}
 #aviso{background:var(--lima);border-radius:12px;padding:13px 15px;font-size:15px;margin:0}
 @media(max-width:900px){.topo{position:static}.app{grid-template-columns:minmax(0,1fr)}.palco{position:relative;top:0;height:auto;grid-template-rows:auto auto;padding:18px 14px 12px}.folha{height:min(68vh,125vw)}.painel{max-width:640px;width:100%;margin:auto}.painel h1{font-size:32px}}
@@ -110,6 +111,23 @@ input[type=range]{width:100%;height:44px;accent-color:var(--verde);margin:0}
     <p class="nota" id="n-saida"></p>
     <button type="button" class="btn" id="repor">Recomeçar</button>
   </fieldset>
+
+  <section id="z-impresso" class="impresso" hidden><h2>Quer o cartaz já impresso?</h2>
+    <p id="imp-intro">Ainda não vendemos cartazes impressos. Se houver interesse, avançamos: deixe o seu contacto e avisamos. Não paga nem se compromete a nada.</p>
+    <button type="button" class="btn f" id="imp-abre" aria-expanded="false" aria-controls="imp">Quero este cartaz impresso</button>
+    <form id="imp" name="cartaz-impresso" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden novalidate>
+      <p hidden><label>Não preencha este campo: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <input type="hidden" name="cartaz" id="imp-cartaz">
+      <label class="cx" for="imp-tam">Como o queria<select id="imp-tam" name="tamanho"><option>A4</option><option>A4 com moldura</option><option selected>30 × 40 cm</option><option>30 × 40 cm com moldura</option><option>A3</option><option>Vários, para prova, clube ou empresa</option></select></label>
+      <label class="cx" for="imp-nome">Nome<input id="imp-nome" name="nome" required maxlength="80" autocomplete="name"></label>
+      <label class="cx" for="imp-email">Email<input id="imp-email" name="email" type="email" required maxlength="120" autocomplete="email"></label>
+      <label class="cx" for="imp-nota">Nota (opcional)<input id="imp-nota" name="nota" maxlength="300" autocomplete="off"></label>
+      <p class="nota" id="imp-resumo"></p>
+      <label class="aceito" for="imp-ok"><input type="checkbox" id="imp-ok" name="consentimento" value="sim" required><span>Aceito que a GeoGest guarde estes dados para me avisar sobre o cartaz impresso, conforme a <a href="https://geogest.netlify.app/#privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+      <button class="btn f" id="imp-envia">Enviar pedido</button>
+    </form>
+    <p class="msg" id="imp-msg" role="status" hidden></p>
+  </section>
 </section>
 </main>
 <style>
@@ -132,6 +150,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--verde);margin:0}
 <script src="ovar-base.js"></script>
 <script src="motor.js?v=2"></script>
 <script src="percursos.js?v=2"></script>
-<script src="ui.js?v=2"></script>
+<script src="ui.js?v=3"></script>
 </body>
 </html>

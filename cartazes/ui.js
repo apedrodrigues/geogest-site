@@ -158,6 +158,25 @@ async function exporta(tipo) {
 $('pdf').onclick = () => exporta('pdf'); $('png').onclick = () => exporta('png');
 if (window.claude && claude.use) claude.use('downloads').then(d => { descarga = d; }).catch(() => { });
 
+/* ---- interesse no cartaz impresso (formulários do Netlify; só existe no site) ---- */
+if (!window.claude) {
+  $('z-impresso').hidden = false; const F = $('imp'), msg = (s, t) => { const m = $('imp-msg'); m.textContent = s; m.className = 'msg ' + (t || ''); m.hidden = !s; };
+  /* no percurso não seguem coordenadas nem o ficheiro */
+  const resumo = () => [E.modo === 'percurso' ? 'Percurso' : 'Lugar', '«' + E.titulo + '»', E.sub, 'estilo ' + TEMAS[E.tema].nome, FORMATOS[E.formato].nome, 'escala 1:' + nf(E.escala), E.modo === 'lugar' && latDe(E.cy).toFixed(4) + ', ' + lonDe(E.cx).toFixed(4)].filter(Boolean).join(' · ');
+  const poe = () => { $('imp-cartaz').value = resumo(); $('imp-resumo').textContent = 'Segue também a descrição do cartaz: ' + resumo() + '.' + (E.modo === 'percurso' ? ' O ficheiro do percurso não é enviado.' : ''); };
+  $('imp-abre').onclick = () => { F.hidden = !F.hidden; $('imp-abre').setAttribute('aria-expanded', !F.hidden); msg(''); if (!F.hidden) { poe(); $('imp-nome').focus(); } };
+  F.addEventListener('focusin', poe);
+  F.onsubmit = async ev => {
+    ev.preventDefault(); if (!F.checkValidity()) { F.reportValidity(); return; } poe(); $('imp-envia').disabled = true; msg('A enviar…');
+    try {
+      const d = new URLSearchParams(new FormData(F)); d.set('form-name', 'cartaz-impresso');
+      const r = await fetch('/cartazes/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: d.toString() }); if (!r.ok) throw 0;
+      F.reset(); F.hidden = true; $('imp-abre').hidden = true; $('imp-intro').hidden = true; msg('Pedido registado. Avisamos por email se avançarmos com os cartazes impressos.', 'bem');
+    } catch (e) { msg('O pedido não foi enviado. Tente de novo ou escreva-nos no Instagram, em @geogest.pt.', 'mal'); }
+    $('imp-envia').disabled = false;
+  };
+}
+
 /* ---- arranque ---- */
 async function arranca(d) {
   if (d && d.E) { repoe(d.E); if (d.rota) { E.rota = d.rota; E.med = medir(d.rota, d.rota.mdt); E.ritmo = true; } else if (E.modo === 'percurso') E.modo = 'lugar'; }

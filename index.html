@@ -270,12 +270,12 @@
 <section id="contacto"><div class="wrap">
   <div class="hd c"><p class="eb">Contacto</p><h2>Fale connosco</h2><p class="lead">A primeira sessão de esclarecimento é gratuita. Escolha a forma mais cómoda.</p></div>
   <div class="ct2">
-    <form id="f" class="paper" novalidate>
+    <form id="f" class="paper" novalidate name="contacto" method="POST" data-netlify="true" netlify-honeypot="bot-field"><p hidden><label>Não preencha este campo: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
       <h3>Envie a sua questão</h3>
-      <div class="row"><div><label for="n">Nome *</label><input id="n" required autocomplete="name" placeholder="O seu nome"></div><div><label for="c">Telefone ou email *</label><input id="c" required autocomplete="email" placeholder="Como prefere ser contactado?"></div></div>
-      <div><label for="t">Tema *</label><select id="t" required><option value="">Sobre o que gostaria de esclarecer?</option><option>PDM e uso do solo</option><option>REN e RAN</option><option>BUPi e cadastro predial</option><option>Cartografia e SIG</option><option>Formação</option><option>Outro</option></select></div>
-      <div><label for="l">Localização ou artigo matricial (opcional)</label><input id="l" placeholder="Concelho, freguesia ou referência do artigo matricial"></div>
-      <div><label for="m">Mensagem *</label><textarea id="m" rows="5" required placeholder="Descreva brevemente a situação. Quanto mais contexto, mais útil será a resposta."></textarea></div>
+      <div class="row"><div><label for="n">Nome *</label><input id="n" name="nome" required autocomplete="name" placeholder="O seu nome"></div><div><label for="c">Telefone ou email *</label><input id="c" name="contacto" required autocomplete="email" placeholder="Como prefere ser contactado?"></div></div>
+      <div><label for="t">Tema *</label><select id="t" name="tema" required><option value="">Sobre o que gostaria de esclarecer?</option><option>PDM e uso do solo</option><option>REN e RAN</option><option>BUPi e cadastro predial</option><option>Cartografia e SIG</option><option>Formação</option><option>Outro</option></select></div>
+      <div><label for="l">Localização ou artigo matricial (opcional)</label><input id="l" name="localizacao" placeholder="Concelho, freguesia ou referência do artigo matricial"></div>
+      <div><label for="m">Mensagem *</label><textarea id="m" name="mensagem" rows="5" required placeholder="Descreva brevemente a situação. Quanto mais contexto, mais útil será a resposta."></textarea></div>
       <div class="chk"><input type="checkbox" id="rg" required><label for="rg">Aceito que a GeoGest trate os meus dados para responder a este pedido, conforme a <a href="#privacidade">Política de Privacidade</a>. *</label></div>
       <button class="btn" id="sb" type="submit">Enviar mensagem</button><p id="ok" role="status"></p>
     </form>
@@ -296,7 +296,9 @@
 <section class="alt priv" id="privacidade"><div class="wrap"><div class="in"><p class="eb">Privacidade</p><h2 style="font-size:32px">Política de Privacidade</h2>
 <p><b>Responsável pelo tratamento:</b> GeoGest, Literacia Territorial. Contacto através do formulário desta página.</p>
 <p><b>Dados recolhidos:</b> nome, telefone ou email, tema, localização (se indicada) e mensagem enviados através do formulário de contacto.</p>
-<p><b>Finalidade:</b> responder ao seu pedido de esclarecimento. Não utilizamos os dados para outros fins nem os cedemos a terceiros, exceto aos prestadores de serviço de envio de email necessários para este contacto.</p>
+<p><b>Cartaz impresso:</b> se pedir para ser avisado, guardamos o nome, o email, o tamanho e a descrição do cartaz (título, escala, estilo e, no modo Lugar, as coordenadas do centro). Servem só para avaliar o interesse e avisar quando houver venda. São apagados quando esse contacto terminar ou, no máximo, ao fim de 12 meses. O ficheiro do percurso não é enviado.</p>
+<p><b>Receção dos formulários:</b> os pedidos são recebidos e guardados pela Netlify, que aloja este site e pode tratar dados fora da União Europeia.</p>
+<p><b>Finalidade:</b> responder ao seu pedido de esclarecimento. Não utilizamos os dados para outros fins nem os cedemos a terceiros, exceto aos prestadores de alojamento e de envio de mensagens necessários para este contacto.</p>
 <p><b>Conservação:</b> pelo tempo necessário para responder e para eventuais obrigações legais.</p>
 <p><b>Newsletter e parecer-modelo:</b> se pedir o parecer-modelo ou subscrever os avisos mensais, usamos o seu email apenas para esse fim e para o contactar sobre os serviços da GeoGest, até retirar o consentimento.</p>
 <p><b>Medição de audiência:</b> quando ativa, usamos uma ferramenta de estatísticas sem cookies e sem dados pessoais identificáveis. Não existem cookies de publicidade neste site.</p>
@@ -323,7 +325,7 @@
 <a class="btn stick" href="#contacto">Marcar sessão gratuita</a>
 
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 <script>document.querySelectorAll("a.logo").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();try{history.scrollRestoration="manual"}catch(x){}var u=location.pathname+location.search;if(location.hash){history.replaceState(null,"",u)}window.scrollTo(0,0);location.reload()})})</script>
 </body>
 </html>

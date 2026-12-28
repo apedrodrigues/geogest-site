@@ -206,7 +206,7 @@ $('#nlf').addEventListener('submit',async e=>{e.preventDefault();const em=$('#nl
 /* eventos por secção vista (só se houver analítica) */
 if(window.IntersectionObserver){const vis=new Set(),io2=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting&&!vis.has(x.target.id)){vis.add(x.target.id);ev('ver-'+x.target.id)}}),{threshold:.4});['raiox','assistente','servicos','guias','pdm-gta','contacto'].forEach(i=>{const el=document.getElementById(i);el&&io2.observe(el)})}
 
-/* Formulário: 1) endpoint (Formspree)  2) EmailJS  3) alternativa por email ou WhatsApp */
+/* Formulário: 1) endpoint (Formspree)  2) EmailJS, se configurado  3) formulários do Netlify  4) alternativa por email ou WhatsApp */
 function fallback(p){const ok=$('#ok'),txt=`Olá! Nome: ${p.name}\nContacto: ${p.contact}\nTema: ${p.topic}${p.location?'\nLocalização: '+p.location:''}\n\n${p.message}`;
  const b=[];if(EMAIL)b.push(`<a class="btn ghost" href="mailto:${EMAIL}?subject=${encodeURIComponent('Pedido de esclarecimento: '+p.topic)}&body=${encodeURIComponent(txt)}">Enviar pelo meu email</a>`);
  if(WHATSAPP)b.push(`<a class="btn ghost" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>`);
@@ -219,7 +219,8 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();const ok=$('#ok')
  const p={name:$('#n').value.trim(),contact:$('#c').value.trim(),topic:$('#t').value,location:$('#l').value.trim(),message:$('#m').value.trim()};
  try{
   if(FORM_ENDPOINT){const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...p,_replyto:p.contact.includes('@')?p.contact:undefined,_subject:'Pedido de esclarecimento: '+p.topic})});if(!r.ok)throw 0}
-  else{if(typeof emailjs==='undefined'||EJS.key==='PUBLIC_KEY')throw 0;emailjs.init({publicKey:EJS.key});
+  else if(EJS.key==='PUBLIC_KEY'||typeof emailjs==='undefined'){const d=new URLSearchParams(new FormData(f));d.set('form-name','contacto');const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:d.toString()});if(!r.ok)throw 0}
+  else{emailjs.init({publicKey:EJS.key});
    await emailjs.send(EJS.service,EJS.toOwner,p);
    if(p.contact.includes('@'))await emailjs.send(EJS.service,EJS.autoReply,{...p,reply_to:p.contact})}
   ok.textContent='Mensagem enviada. Responderemos no prazo de 48 horas.';f.reset();}
