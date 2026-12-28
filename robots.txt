@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://geogest.pt/sitemap.xml
+Sitemap: https://geogest.netlify.app/sitemap.xml

@@ -12,9 +12,9 @@ const SITIOS = [
 const CAM = { ruas: 'Ruas e ferrovia', edificios: 'Edifícios', verde: 'Mata e areia', curvas: 'Curvas de nível', nomes: 'Nomes de lugares', limite: 'Limite administrativo', marca: 'Marcador', km: 'Quilómetros' };
 const base = () => ({ modo: 'lugar', cx: mx(SITIOS[0].c[0]), cy: my(SITIOS[0].c[1]), escala: SITIOS[0].e, formato: 'a4', deitado: false, tema: 'geogest', mao: true, moldura: true, titulo: 'Furadouro', sub: SITIOS[0].s, tempo: '', corte: 0, limite: null, marca: null, camadas: { ruas: true, edificios: true, verde: true, curvas: false, nomes: false, limite: true, marca: false, km: true } });
 let E = base(), vez = 0, descarga = null, outros = {}, relogio;
-const semRota = () => { const { rota, med, _semRelevo, _equid, ...r } = E; return r; };
+const semRota = () => { const { rota, med, _semRelevo, _equid, _faltam, ...r } = E; return r; };
 const repoe = o => { if (!o || !FORMATOS[o.formato] || !TEMAS[o.tema] || !(o.escala > 0) || !Number.isFinite(o.cx + o.cy)) return; const b = base(); E = { ...b, ...o, camadas: { ...b.camadas, ...o.camadas } }; };
-const guarda = () => { try { localStorage.setItem(CH, JSON.stringify({ ...semRota(), modo: 'lugar', ...(E.modo === 'percurso' ? outros.lugar : {}) })); } catch (e) { } };
+const guarda = () => { if (Fonte.modo === 'amostra' && !window.claude) return; /* não perder o último lugar quando o mapa em direto falha */ try { localStorage.setItem(CH, JSON.stringify({ ...semRota(), modo: 'lugar', ...(E.modo === 'percurso' ? outros.lugar : {}) })); } catch (e) { } };
 const diz = s => { $('estado').textContent = s; };
 
 /* ---- enquadramentos ---- */
@@ -33,13 +33,18 @@ function prende() {
 async function pinta() {
   const v = ++vez; prende(); mostra(); const P = pagina(E), cx = cv.parentElement.clientWidth - 8, cyy = cv.parentElement.clientHeight - 8, f = Math.min(cx / P.W, cyy / P.H), r = Math.min(window.devicePixelRatio || 1, 2);
   cv.style.width = P.W * f + 'px'; cv.style.height = P.H * f + 'px'; diz('A desenhar…'); E._semRelevo = false;
-  const t = document.createElement('canvas'), foto = E;
+  const t = document.createElement('canvas'), foto = E, k = Math.max(f * r, 420 / P.W), vivo = () => v === vez; $('tentar').hidden = true;
+  const poe = q => { cv.width = q.width; cv.height = q.height; cv.getContext('2d').drawImage(q, 0, 0); cv.style.transform = ''; };
   try {
-    if (!await desenhar(t, Math.max(f * r, 420 / P.W), foto, () => v === vez)) return;
-    cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0); cv.style.transform = ''; cv.setAttribute('aria-label', 'Cartaz: ' + E.titulo + (E.sub ? ', ' + E.sub : ''));
-    diz(E._semRelevo ? 'Não foi possível obter o relevo. O resto do mapa está completo.' : 'Arraste o mapa para o mover.'); guarda();
+    let pronto = false; const cheio = desenhar(t, k, foto, vivo); cheio.then(() => { pronto = true; }, () => { pronto = true; });
+    if (E.camadas.curvas) { /* o relevo é o serviço mais lento: mostra-se primeiro o mapa sem curvas */
+      await Promise.race([cheio.catch(() => { }), espera(900)]);
+      if (!pronto && vivo()) { const s = document.createElement('canvas'); if (await desenhar(s, k, { ...foto, camadas: { ...foto.camadas, curvas: false } }, vivo) && !pronto) { poe(s); diz('A juntar as curvas de nível…'); } }
+    }
+    if (!await cheio) return; poe(t); cv.setAttribute('aria-label', 'Cartaz: ' + E.titulo + (E.sub ? ', ' + E.sub : ''));
+    $('tentar').hidden = !(E._semRelevo || E._faltam); diz(E._faltam ? 'Faltam partes do mapa: o serviço de mapas não respondeu a tudo.' : E._semRelevo ? 'Não foi possível obter o relevo. O resto do mapa está completo.' : 'Arraste o mapa para o mover.'); guarda();
     $('n-camadas').textContent = E.camadas.curvas && E._equid ? 'Curvas de nível de ' + E._equid + ' em ' + E._equid + ' m, indicativas.' : E.camadas.curvas && !E._semRelevo ? 'Terreno quase plano: há poucas ou nenhumas curvas a desenhar.' : '';
-  } catch (e) { if (v === vez) { diz('O mapa não carregou. Verifique a ligação e tente de novo.'); cv.style.transform = ''; } }
+  } catch (e) { if (v === vez) { diz('O serviço de mapas não está a responder. Tente de novo daqui a pouco.'); $('tentar').hidden = false; cv.style.transform = ''; } }
 }
 const breve = (ms = 160) => { clearTimeout(relogio); relogio = setTimeout(pinta, ms); };
 function mostra() {
@@ -147,14 +152,15 @@ async function exporta(tipo) {
   if (E.modo === 'percurso' && !E.rota) return; const P = pagina(E), apple = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform);
   let k = P.f.px || 300 / 25.4; if (apple) k = Math.min(k, Math.sqrt(16.5e6 / (P.W * P.H))); const bt = [$('pdf'), $('png')]; bt.forEach(b => b.disabled = true); diz('A preparar o ficheiro em alta resolução…'); await new Promise(r => setTimeout(r, 30));
   try {
-    const c = document.createElement('canvas'), foto = { ...E, camadas: { ...E.camadas } }; await desenhar(c, k, foto); const nome = 'cartaz-' + (plano(E.titulo).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'territorio') + '-' + E.formato + '.' + tipo;
+    const c = document.createElement('canvas'), foto = { ...E, camadas: { ...E.camadas } }; await desenhar(c, k, foto); if (foto._faltam || foto._semRelevo) { $('tentar').hidden = false; throw { code: 'incompleto' }; } const nome = 'cartaz-' + (plano(E.titulo).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'territorio') + '-' + E.formato + '.' + tipo;
     const b = tipo === 'pdf' ? await pdfDeJpeg(await emBlob(c, 'image/jpeg', .94), c.width, c.height, P.W, P.H, E.titulo) : await pngComDpi(await emBlob(c, 'image/png'), k * 25.4); c.width = c.height = 1;
     if (descarga) { await descarga.save({ filename: nome, data: b }); diz('Ficheiro entregue: ' + nome); }
     else if (window.claude) diz('A descarga não está disponível nesta vista.');
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); diz('Ficheiro criado: ' + nome); }
-  } catch (e) { diz(e && e.code === 'declined' ? 'Descarga cancelada.' : e && e.code ? 'Não foi possível guardar o ficheiro nesta vista.' : 'Não foi possível criar o ficheiro. Experimente um formato mais pequeno.'); }
+  } catch (e) { diz(e && e.code === 'incompleto' ? 'O mapa não carregou por completo, por isso não criei o ficheiro. Carregue em «Tentar de novo».' : e && e.code === 'declined' ? 'Descarga cancelada.' : e && e.code ? 'Não foi possível guardar o ficheiro nesta vista.' : 'Não foi possível criar o ficheiro. Experimente um formato mais pequeno.'); }
   bt.forEach(b => b.disabled = false);
 }
+$('tentar').onclick = () => { if (Fonte.modo === 'amostra' && !window.claude) location.reload(); else pinta(); };
 $('pdf').onclick = () => exporta('pdf'); $('png').onclick = () => exporta('png');
 if (window.claude && claude.use) claude.use('downloads').then(d => { descarga = d; }).catch(() => { });
 
@@ -184,7 +190,9 @@ async function arranca(d) {
   mostra();
   try { await Fonte.iniciar(); } catch (e) { diz('O mapa não carregou. Verifique a ligação e volte a abrir a página.'); return; }
   if (Fonte.modo === 'amostra') { $('aviso').hidden = false; $('aviso').textContent = window.claude ? 'Versão de demonstração: o mapa cobre Ovar e arredores. A versão para o site funciona em qualquer lugar.' : 'O mapa em direto não respondeu. Por agora, só está disponível a amostra de Ovar e arredores.'; }
-  pinta();
+  /* sem mapa em direto só há Ovar: se o último lugar ficar fora, abre no Furadouro sem o esquecer */
+  if (Fonte.modo === 'amostra' && !E.rota && (E.cx !== lim(E.cx, Fonte.caixa()[0], Fonte.caixa()[2]) || E.cy !== lim(E.cy, Fonte.caixa()[1], Fonte.caixa()[3]))) E = base();
+  await pinta(); if (Fonte.modo === 'amostra' && !window.claude) $('tentar').hidden = false;
 }
 const hot = window.claude && claude.hot; hot?.snapshot(() => ({ E: semRota(), rota: E.rota && E.rota.segs.flat().length < 6000 ? E.rota : null }));
 hot?.ready ? hot.ready(arranca) : arranca(hot?.data);

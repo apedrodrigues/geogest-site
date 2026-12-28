@@ -22,15 +22,24 @@ const FORMATOS = {
   movel: { nome: 'Fundo de telemóvel (1290 × 2796)', w: 129, h: 279.6, px: 10 }, ecra: { nome: 'Fundo de computador (2560 × 1440)', w: 256, h: 144, px: 10 }
 };
 
+/* pedido com prazo e uma segunda tentativa: nenhum serviço externo pode prender a página */
+const espera = ms => new Promise(r => setTimeout(r, ms));
+async function obter(u, prazos = [3500, 6000]) {
+  let erro; for (const ms of prazos) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    try { const r = await fetch(u, { signal: c.signal }); if (r.status === 404 || r.status === 204) return null; if (!r.ok) throw new Error('HTTP ' + r.status); return await r.arrayBuffer(); } catch (e) { erro = e; } finally { clearTimeout(t); }
+  } throw erro;
+}
+
 /* ---------- fontes de dados: OpenFreeMap em direto ou amostra de Ovar ---------- */
 const Fonte = {
   modo: 'amostra', url: null, zmax: 14, cache: new Map(), dem: new Map(), pronto: null, buf: null,
   async iniciar() {
-    try {
-      const c = new AbortController(), t = setTimeout(() => c.abort(), 7000);
-      const j = await fetch('https://tiles.openfreemap.org/planet', { signal: c.signal }).then(r => { if (!r.ok) throw 0; return r.json(); });
-      clearTimeout(t); this.url = j.tiles[0]; this.modo = 'direto';
-    } catch (e) { await this.amostra(); }
+    const CH = 'geogest-cartaz-mapa'; let g = null; try { g = JSON.parse(localStorage.getItem(CH)); } catch (e) { }
+    const novo = async () => { const b = await obter('https://tiles.openfreemap.org/planet', [3000, 3000]), u = JSON.parse(new TextDecoder().decode(b)).tiles[0]; try { localStorage.setItem(CH, JSON.stringify({ u, t: Date.now() })); } catch (e) { } return u; };
+    /* o endereço da versão do mapa vale dois dias: evita um pedido em cada abertura */
+    if (g && /^https:\/\/tiles\.openfreemap\.org\//.test(g.u) && Date.now() - g.t < 1728e5) { this.url = g.u; this.modo = 'direto'; novo().catch(() => { }); return this.modo; }
+    try { this.url = await novo(); this.modo = 'direto'; } catch (e) { await this.amostra(); }
     return this.modo;
   },
   async amostra() {
@@ -48,7 +57,7 @@ const Fonte = {
     const p = (async () => {
       let b;
       if (this.modo === 'amostra') { const i = OVAR.idx[x + '/' + y]; if (z !== 14 || !i) return null; b = this.buf.subarray(i[0], i[0] + i[1]); }
-      else { const r = await fetch(this.url.replace('{z}', z).replace('{x}', x).replace('{y}', y)); if (r.status === 404 || r.status === 204) return null; if (!r.ok) throw new Error('mapa'); b = new Uint8Array(await r.arrayBuffer()); }
+      else { const a = await obter(this.url.replace('{z}', z).replace('{x}', x).replace('{y}', y)); if (!a) return null; b = new Uint8Array(a); }
       return decifrar(b);
     })();
     this.cache.set(k, p); p.catch(() => this.cache.delete(k));
@@ -62,7 +71,7 @@ const Fonte = {
       return amostrador((i, j) => { i -= ox; j -= oy; return i < 0 || j < 0 || i >= R.w || j >= R.h ? NaN : this.rel[j * R.w + i] / 10; }, N);
     }
     let z = 12; const nt = q => (Math.floor(x1 * 2 ** q) - Math.floor(x0 * 2 ** q) + 1) * (Math.floor(y1 * 2 ** q) - Math.floor(y0 * 2 ** q) + 1);
-    while (z > 2 && nt(z) > 16) z--;
+    while (z > 2 && nt(z) > 9) z--;
     const m = new Map(), jobs = [];
     for (let y = Math.floor(y0 * 2 ** z); y <= Math.floor(y1 * 2 ** z); y++) for (let x = Math.floor(x0 * 2 ** z); x <= Math.floor(x1 * 2 ** z); x++) {
       const k = z + '/' + x + '/' + y;
@@ -74,8 +83,8 @@ const Fonte = {
   }
 };
 async function carregarDem(k) {
-  const r = await fetch('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + k + '.png'); if (!r.ok) throw new Error('relevo');
-  const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const a = await obter('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + k + '.png', [6000, 6000]); if (!a) throw new Error('relevo');
+  const b = await createImageBitmap(new Blob([a], { type: 'image/png' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0);
   const d = g.getImageData(0, 0, 256, 256).data, o = new Float32Array(65536);
   for (let i = 0; i < 65536; i++) o[i] = d[i * 4] * 256 + d[i * 4 + 1] + d[i * 4 + 2] / 256 - 32768;
@@ -119,12 +128,13 @@ async function desenhar(cv, k, e, vivo = () => true) {
   const P = pagina(e), { W, H, u, m, mapa } = P, T = TEMAS[e.tema], S = mmMundo(e);
   const mcx = mapa.x + mapa.w / 2, mcy = mapa.y + mapa.h / 2;
   const wx0 = e.cx - mapa.w / 2 / S, wx1 = e.cx + mapa.w / 2 / S, wy0 = e.cy - mapa.h / 2 / S, wy1 = e.cy + mapa.h / 2 / S;
-  const z = zoomDados(e, u), n = 2 ** z, jobs = [];
+  const z = zoomDados(e, u), n = 2 ** z, jobs = []; let falhas = 0; e._semRelevo = false;
   for (let y = Math.floor(wy0 * n); y <= Math.floor(wy1 * n); y++) for (let x = Math.floor(wx0 * n); x <= Math.floor(wx1 * n); x++)
-    jobs.push(Fonte.ficha(z, x, y).then(d => d && { d, s: S / n / EXT, ox: mcx + (x / n - e.cx) * S, oy: mcy + (y / n - e.cy) * S }));
+    jobs.push(Fonte.ficha(z, x, y).then(d => d && { d, s: S / n / EXT, ox: mcx + (x / n - e.cx) * S, oy: mcy + (y / n - e.cy) * S }).catch(() => { falhas++; return null; }));
   let alt = null;
   const pAlt = e.camadas.curvas ? Fonte.relevo(wx0, wy0, wx1, wy1).then(f => alt = f).catch(() => { e._semRelevo = true; }) : null;
-  const F = (await Promise.all(jobs)).filter(Boolean); await pAlt; await fontes();
+  const F = (await Promise.all(jobs)).filter(Boolean); await pAlt; await Promise.race([fontes(), espera(3000)]);
+  e._faltam = falhas; if (falhas && falhas >= jobs.length / 2) throw new Error('mapa');
   if (!vivo()) return false;
 
   cv.width = Math.round(W * k); cv.height = Math.round(H * k);
