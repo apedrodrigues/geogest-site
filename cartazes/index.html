@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Cartaz do Território</title>
+<meta name="claude:search" content="Gerador de cartazes de mapas da GeoGest. Escolhe-se um lugar ou um ficheiro GPX, ajustam-se escala, tema, camadas e textos, e descarrega-se em PNG ou PDF para imprimir. Tem um painel de controlo ao lado de um cartaz com mapa desenhado à mão, em verde, creme e coral. Também conhecido como map poster maker ou poster de percurso.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Crie um cartaz de mapa de um lugar ou de um percurso GPX e descarregue-o em PNG ou PDF, pronto a imprimir. Gratuito e sem conta.">
+<link rel="canonical" href="https://geogest.pt/cartazes/">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_PT"><meta property="og:site_name" content="GeoGest">
+<meta property="og:title" content="Cartaz do Território · GeoGest"><meta property="og:description" content="A sua terra ou o seu percurso num cartaz de mapa, pronto a imprimir. Gratuito e sem conta.">
+<meta property="og:url" content="https://geogest.pt/cartazes/"><meta property="og:image" content="https://geogest.pt/cartazes/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Montserrat;src:url(montserrat.woff) format("woff");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--verde:#243D32;--creme:#F7F1E7;--creme2:#EBE2D0;--salvia:#75866A;--coral:#E56B45;--lima:#D8E78D;--mu:#4C6256;--linha:#243D3240}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--creme);color:var(--verde);font:500 16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.08;margin:0;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.topo{position:sticky;top:0;z-index:5;background:var(--creme);display:flex;align-items:center;gap:16px;padding:8px clamp(16px,3vw,32px);min-height:64px}
+.topo svg{height:44px;width:auto;display:block}.topo nav{margin-inline-start:auto;display:flex;gap:18px;font-size:15px;font-weight:700}.topo nav a{padding:10px 0}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 420px;align-items:start}
+.palco{background:var(--verde);color:var(--creme);position:sticky;top:64px;height:calc(100vh - 64px);height:calc(100dvh - 64px);display:grid;grid-template-rows:minmax(0,1fr) auto;padding:24px 20px 14px;gap:14px}
+.folha{display:grid;place-items:center;overflow:hidden;min-height:0}
+#cartaz{display:block;max-width:100%;max-height:100%;box-shadow:0 18px 50px #0b1711a8;cursor:grab;touch-action:none;background:#F7F1E7}
+#cartaz.arrasta{cursor:grabbing}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:14px}
+.barra button{width:44px;height:44px;border-radius:50%;border:2px solid var(--creme);background:none;font-size:22px;font-weight:700;line-height:1;cursor:pointer}.barra button:hover{background:var(--creme);color:var(--verde)}
+.barra label{display:flex;align-items:center;gap:6px;font-weight:700}.barra input{width:104px;height:44px;border-radius:10px;border:0;background:var(--creme);color:var(--verde);padding:0 10px;font-weight:700}
+#estado{flex-basis:100%;text-align:center;min-height:21px;color:var(--lima)}
+</style>
+<header class="topo"><a href="https://geogest.pt/" aria-label="GeoGest, página inicial" id="logo"></a><nav><a href="https://geogest.pt/">Site GeoGest</a></nav></header>
+<main class="app">
+<section class="palco" aria-label="Pré-visualização do cartaz">
+  <div class="folha"><canvas id="cartaz" role="img" aria-label="Pré-visualização do cartaz" tabindex="0"></canvas></div>
+  <div class="barra">
+    <button type="button" id="menos" aria-label="Afastar o mapa">−</button>
+    <label for="escala">1:<input id="escala" inputmode="numeric" autocomplete="off" aria-label="Escala do mapa no papel"></label>
+    <button type="button" id="mais" aria-label="Aproximar o mapa">+</button>
+    <div id="estado" role="status">A preparar o mapa…</div>
+  </div>
+</section>
+<style>
+.painel{padding:28px clamp(16px,2.4vw,30px) 40px;display:grid;gap:26px}
+.painel h1{font-size:36px}.painel h1+p{margin:10px 0 0;color:var(--mu)}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:12px}legend{font-weight:800;font-size:19px;padding:0;margin-bottom:10px}
+.modos{display:grid;grid-template-columns:1fr 1fr;background:var(--creme2);border-radius:14px;padding:5px}
+.modos button{border:0;background:none;border-radius:10px;min-height:48px;font-weight:800;cursor:pointer}.modos button[aria-pressed=true]{background:var(--verde);color:var(--creme)}
+.cx{display:block;font-size:14px;font-weight:700}.cx input,.cx select{display:block;width:100%;height:48px;margin-top:5px;padding:0 13px;border:1.5px solid var(--linha);border-radius:10px;background:#fffdf8;font-weight:500;font-size:16px}
+.lado{display:flex;gap:8px;align-items:end}.lado .cx{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border-radius:12px;border:2px solid var(--verde);background:none;font-weight:800;cursor:pointer;text-decoration:none;text-align:center}
+.btn:hover{background:var(--creme2)}.btn.f{background:var(--coral);border-color:var(--coral);color:#1b1009}.btn.f:hover{background:#f07f5b}.btn:disabled{opacity:.55;cursor:default}
+.fichas{display:flex;flex-wrap:wrap;gap:8px}
+.fichas button{min-height:44px;padding:6px 14px;border-radius:22px;border:1.5px solid var(--linha);background:#fffdf8;font-weight:700;font-size:15px;cursor:pointer}.fichas button:hover{border-color:var(--verde)}
+.res{display:grid;gap:6px}.res button{text-align:start;border:1.5px solid var(--linha);background:#fffdf8;border-radius:10px;padding:10px 13px;min-height:44px;cursor:pointer;font-size:15px;line-height:1.35}
+.temas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.temas button{border:0;background:none;padding:0;cursor:pointer;font-size:14px;font-weight:700;border-radius:12px}.temas i{display:block;height:62px;border-radius:10px;border:1.5px solid var(--linha);margin-bottom:4px;overflow:hidden}.temas svg{display:block;width:100%;height:100%}
+.temas button[aria-pressed=true] i{outline:3px solid var(--coral);outline-offset:2px}
+.op{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}.op label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer}.op input{width:22px;height:22px;accent-color:var(--verde);flex:none;margin:0}
+.nota{font-size:14px;color:var(--mu);margin:0}
+.largar{border:2px dashed var(--salvia);border-radius:14px;padding:16px;display:grid;gap:10px;background:#fffdf8}.largar.sobre{background:var(--lima)}
+input[type=range]{width:100%;height:44px;accent-color:var(--verde);margin:0}
+#aviso{background:var(--lima);border-radius:12px;padding:13px 15px;font-size:15px;margin:0}
+@media(max-width:900px){.topo{position:static}.app{grid-template-columns:minmax(0,1fr)}.palco{position:relative;top:0;height:auto;grid-template-rows:auto auto;padding:18px 14px 12px}.folha{height:min(68vh,125vw)}.painel{max-width:640px;width:100%;margin:auto}.painel h1{font-size:32px}}
+@media(min-width:901px) and (max-width:1100px){.app{grid-template-columns:minmax(0,1fr) 360px}}
+</style>
+<section class="painel" aria-label="Opções do cartaz">
+  <div><h1>Cartaz do território</h1><p>Um lugar ou um percurso em mapa, pronto a imprimir.</p></div>
+  <p id="aviso" hidden></p>
+  <div class="modos" role="group" aria-label="Tipo de cartaz"><button type="button" id="m-lugar" aria-pressed="true">Lugar</button><button type="button" id="m-percurso" aria-pressed="false">Percurso</button></div>
+
+  <fieldset id="z-lugar"><legend>Escolha o lugar</legend>
+    <form id="procura" class="lado"><label class="cx" for="q">Terra, morada ou coordenadas<input id="q" type="search" placeholder="Ex.: Furadouro" autocomplete="off"></label><button class="btn" id="bq">Procurar</button></form>
+    <div class="res" id="res" aria-live="polite"></div>
+    <div class="fichas" id="sitios"></div>
+  </fieldset>
+
+  <fieldset id="z-percurso" hidden><legend>Junte o percurso</legend>
+    <div class="largar" id="largar"><label class="cx" for="gpx">Ficheiro GPX (Strava, Garmin, Komoot, Wikiloc…)<input id="gpx" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" style="padding:10px"></label><button type="button" class="btn" id="exemplo">Usar o percurso de exemplo</button></div>
+    <p class="nota">O ficheiro GPX é lido no seu computador e não é enviado. Os serviços de mapa recebem apenas os pedidos da zona a desenhar.</p>
+    <label class="cx" for="corte">Esconder o início e o fim: <output id="corte-o">0 m</output></label><input type="range" id="corte" min="0" max="1000" step="50" value="0">
+    <div class="lado"><label class="cx" for="tempo">Tempo (opcional)<input id="tempo" autocomplete="off" placeholder="1:52:30"></label><button type="button" class="btn" id="enquadrar">Enquadrar</button></div>
+  </fieldset>
+
+  <fieldset><legend>Texto</legend>
+    <label class="cx" for="titulo">Título<input id="titulo" maxlength="60" autocomplete="off"></label>
+    <label class="cx" for="sub">Subtítulo<input id="sub" maxlength="90" autocomplete="off"></label>
+  </fieldset>
+
+  <fieldset><legend>Estilo</legend><div class="temas" id="temas"></div>
+    <div class="op"><label><input type="checkbox" id="mao">Traço à mão</label><label><input type="checkbox" id="moldura">Margem e esquadria</label></div>
+  </fieldset>
+
+  <fieldset><legend>O que aparece no mapa</legend><div class="op" id="camadas"></div><p class="nota" id="n-camadas"></p></fieldset>
+
+  <fieldset><legend>Formato e ficheiro</legend>
+    <label class="cx" for="formato">Tamanho<select id="formato"></select></label>
+    <div class="op"><label><input type="checkbox" id="deitado">Ao baixo</label></div>
+    <div class="lado"><button type="button" class="btn f" id="pdf" style="flex:1">Descarregar PDF</button><button type="button" class="btn f" id="png" style="flex:1">Descarregar PNG</button></div>
+    <p class="nota" id="n-saida"></p>
+    <button type="button" class="btn" id="repor">Recomeçar</button>
+  </fieldset>
+</section>
+</main>
+<style>
+.fim{background:var(--verde);color:var(--creme);padding:44px clamp(16px,4vw,48px)}.fim>div{max-width:1180px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px}
+.fim h2{font-size:24px;margin-bottom:12px}.fim p{margin:0 0 12px;max-width:64ch}.fim .btn{border-color:var(--creme);margin:4px 8px 4px 0}.fim .btn:hover{background:var(--creme);color:var(--verde)}
+@media(max-width:760px){.fim>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="fim"><div>
+  <section><h2>Dados e limites</h2>
+    <p>Mapa e limites administrativos: © colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licença ODbL, com <a href="https://openmaptiles.org/">OpenMapTiles</a> e <a href="https://openfreemap.org/">OpenFreeMap</a>. Os limites não substituem a CAOP.</p>
+    <p>Relevo: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (Mapzen), com SRTM, EU-DEM (Copernicus, União Europeia) e outras fontes. As curvas de nível e a subida estimada são indicativas.</p>
+    <p>O cartaz é uma representação artística: não serve para medir terrenos, provar limites nem instruir processos. Os créditos impressos têm de se manter.</p></section>
+  <section><h2>Apoiar a GeoGest</h2>
+    <p>O cartaz é gratuito. Um contributo voluntário ajuda a fazer novas ferramentas; não é uma compra nem desbloqueia funções.</p>
+    <a class="btn" href="https://paypal.me/apedrodrigues" target="_blank" rel="noopener noreferrer">PayPal</a><a class="btn" href="https://revolut.me/apedrodrigues" target="_blank" rel="noopener noreferrer">Revolut</a>
+    <p style="margin-top:16px">As suas escolhas ficam guardadas só neste navegador. O percurso não é guardado.</p></section>
+</div></footer>
+<script src="libs.js"></script>
+<script src="logo.js"></script>
+<script src="ovar-base.js"></script>
+<script src="motor.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
