@@ -87,27 +87,33 @@ const fora = (lo, la) => { const b = Fonte.caixa(); return b && (mx(lo) < b[0] |
 const aviso = R => { R.textContent = Fonte.modo === 'direto' ? 'Nenhum resultado. Experimente juntar o concelho.' : 'Fora da zona de demonstração. Aqui só há mapa de Ovar e arredores.'; };
 
 /* ---- percurso ---- */
-function lerGpx(tx) {
-  const x = new DOMParser().parseFromString(tx, 'application/xml'); if (x.getElementsByTagName('parsererror').length) throw new Error('O ficheiro não é um GPX válido.');
-  const pega = (r, n) => [...r.getElementsByTagNameNS('*', n)], ler = p => { const f = n => { const q = [...p.children].find(c => c.localName === n); return q ? q.textContent.trim() : ''; }, el = f('ele'), a = parseFloat(el), t = Date.parse(f('time')); return [+p.getAttribute('lon'), +p.getAttribute('lat'), Number.isFinite(a) ? a : null, Number.isFinite(t) ? t : null]; };
-  const bom = s => s.filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1]) && Math.abs(p[1]) <= 84 && Math.abs(p[0]) <= 180);
-  let segs = pega(x, 'trkseg').map(s => bom(pega(s, 'trkpt').map(ler))).filter(s => s.length > 1); if (!segs.length) segs = pega(x, 'rte').map(s => bom(pega(s, 'rtept').map(ler))).filter(s => s.length > 1);
-  if (!segs.length) throw new Error('O GPX não tem nenhum percurso com pontos.');
-  const tk = pega(x, 'trk')[0] || pega(x, 'rte')[0], nm = tk && [...tk.children].find(c => c.localName === 'name'); return { segs, nome: nm ? nm.textContent.trim().slice(0, 60) : '' };
-}
-async function usa(r, titulo, sub) {
-  const pts = r.segs.flat(); if (pts.some(p => fora(p[0], p[1]))) { diz('Este percurso sai da zona de demonstração, que só cobre Ovar e arredores.'); return; }
-  if (pts.filter(p => p[2] != null).length < pts.length * .8) { const b = caixaDe(pts); try { const h = await Fonte.relevo(...b); for (const p of pts) p[2] = Math.max(0, h(mx(p[0]), my(p[1]))); r.mdt = true; } catch (e) { for (const p of pts) p[2] = null; } }
+let pedido = 0; /* só o último percurso pedido pode chegar ao mapa */
+const recado = (s, t) => { const m = $('msg-p'); m.textContent = s; m.className = 'msg ' + (t || ''); m.hidden = !s; };
+async function usa(r, titulo, sub, meu = ++pedido) {
+  const pts = r.segs.flat(); if (pts.some(p => fora(p[0], p[1]))) throw new Error('Este percurso sai da zona de demonstração, que só cobre Ovar e arredores. No site funciona em qualquer lugar.');
+  if (pts.filter(p => p[2] != null).length < pts.length * .8) {
+    const b = caixaDe(pts); let h = null; try { h = await Promise.race([Fonte.relevo(...b), new Promise((_, no) => setTimeout(no, 8000))]); } catch (e) { }
+    if (meu !== pedido) return false; for (const p of pts) p[2] = h ? Math.max(0, h(mx(p[0]), my(p[1]))) : null; r.mdt = !!h;
+  }
+  if (meu !== pedido) return false;
   E.rota = r; E.med = medir(r, r.mdt); E.titulo = titulo || r.nome || 'O meu percurso'; E.tempo = E.med.tempo ? hms(E.med.tempo) : ''; E.ritmo = true; E.corte = 0; E.limite = null;
-  E.sub = sub || (E.med.data ? new Date(E.med.data).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }) : ''); enquadra(); pinta();
+  E.sub = sub || (E.med.data ? new Date(E.med.data).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }) : ''); enquadra(); pinta(); return true;
 }
 const enquadra = () => { if (E.rota) cabe(caixaDe(E.rota.segs.flat()), 1.2); };
-const exemplo = () => usa({ segs: [OVAR_BASE.exemplo.map(p => [p[0], p[1], null, null])] }, 'Ovar ao mar', 'Percurso de exemplo: Ovar, Furadouro e volta');
-async function ficheiro(f) { if (!f) return; try { if (f.size > 40e6) throw new Error('O ficheiro é demasiado grande (máximo 40 MB).'); await usa(lerGpx(await f.text())); } catch (e) { diz(e.message || 'Não foi possível ler o ficheiro.'); } }
-$('gpx').onchange = e => ficheiro(e.target.files[0]); $('exemplo').onclick = exemplo; $('enquadrar').onclick = () => { enquadra(); pinta(); };
-{ const l = $('largar'); for (const t of ['dragover', 'dragenter']) l.addEventListener(t, e => { e.preventDefault(); l.classList.add('sobre'); }); l.addEventListener('dragleave', () => l.classList.remove('sobre')); l.addEventListener('drop', e => { e.preventDefault(); l.classList.remove('sobre'); ficheiro(e.dataTransfer.files[0]); }); }
+const exemplo = async () => { if (await usa({ segs: [OVAR_BASE.exemplo.map(p => [p[0], p[1], null, null])] }, 'Ovar ao mar', 'Percurso de exemplo: Ovar, Furadouro e volta')) recado('Está a ver o percurso de exemplo. Escolha o seu ficheiro para o substituir.'); };
+async function ficheiro(f) {
+  if (!f) return; const meu = ++pedido; recado('A ler «' + f.name + '»…');
+  try { const r = await Percursos.abrir(f); if (E.modo !== 'percurso') { outros[E.modo] = Object.fromEntries(CAMPOS.map(k => [k, E[k]])); E.modo = 'percurso'; } if (meu === pedido && await usa(r, '', '', meu)) recado('No mapa: «' + f.name + '», ' + nf(E.med.dist / 1000, 1) + ' km.', 'bem'); }
+  catch (e) { if (meu === pedido) { mostra(); recado((e && e.message || 'Não foi possível ler o ficheiro.') + ' O mapa continua com o percurso anterior.', 'mal'); } }
+}
+$('gpx').onchange = e => { const f = e.target.files[0]; ficheiro(f); };
+$('gpx').onclick = e => { e.target.value = ''; }; /* permite voltar a escolher o mesmo ficheiro */
+ $('exemplo').onclick = exemplo; $('enquadrar').onclick = () => { enquadra(); pinta(); };
+/* largar o ficheiro em qualquer ponto da página */
+for (const t of ['dragover', 'dragenter']) addEventListener(t, e => { if ([...e.dataTransfer?.types || []].includes('Files')) { e.preventDefault(); $('largar').classList.add('sobre'); } });
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('largar').classList.remove('sobre'); }); addEventListener('drop', e => { $('largar').classList.remove('sobre'); if (e.dataTransfer?.files.length) { e.preventDefault(); ficheiro(e.dataTransfer.files[0]); } });
 const CAMPOS = ['cx', 'cy', 'escala', 'titulo', 'sub', 'limite', 'marca'];
-function modo(m) { if (m === E.modo) return; outros[E.modo] = Object.fromEntries(CAMPOS.map(k => [k, E[k]])); E.modo = m; if (outros[m]) Object.assign(E, outros[m]); if (m === 'percurso' && !E.rota) { exemplo(); return; } pinta(); }
+function modo(m) { if (m === E.modo) return; pedido++; outros[E.modo] = Object.fromEntries(CAMPOS.map(k => [k, E[k]])); E.modo = m; if (outros[m]) Object.assign(E, outros[m]); if (m === 'percurso' && !E.rota) { exemplo(); return; } pinta(); }
 $('m-lugar').onclick = () => modo('lugar'); $('m-percurso').onclick = () => modo('percurso');
 
 /* ---- opções ---- */
@@ -122,7 +128,7 @@ $('formato').onchange = e => papel(() => { E.formato = e.target.value; }); $('de
 const REDONDAS = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5].flatMap(v => [1e3, 1e4, 1e5, 1e6, 1e7].map(p => v * p)).sort((a, b) => a - b);
 $('mais').onclick = () => { E.escala = [...REDONDAS].reverse().find(v => v < E.escala * .99) || 1000; pinta(); }; $('menos').onclick = () => { E.escala = REDONDAS.find(v => v > E.escala * 1.01) || 2e7; pinta(); };
 $('escala').onchange = e => { const v = +e.target.value.replace(/^1\s*:/, '').replace(/\D/g, ''); if (v) E.escala = v; pinta(); };
-$('repor').onclick = () => { const r = E.rota, m = E.med; E = base(); outros = {}; if (r) { E.rota = r; E.med = m; E.ritmo = true; } pinta(); };
+$('repor').onclick = () => { pedido++; const r = E.rota, m = E.med; E = base(); outros = {}; if (r) { E.rota = r; E.med = m; E.ritmo = true; } pinta(); };
 
 /* ---- arrastar e ampliar ---- */
 { const D = new Map(); let ini = null; const pmm = () => pagina(E).W / cv.clientWidth; const meio = () => { const p = [...D.values()]; return p.length > 1 ? { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2, d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) } : { ...p[0], d: 0 }; };
@@ -163,5 +169,5 @@ async function arranca(d) {
 }
 const hot = window.claude && claude.hot; hot?.snapshot(() => ({ E: semRota(), rota: E.rota && E.rota.segs.flat().length < 6000 ? E.rota : null }));
 hot?.ready ? hot.ready(arranca) : arranca(hot?.data);
-window.__cartaz = { get E() { return E; }, vai, modo, pinta, exporta, usa, lerGpx, SITIOS };
+window.__cartaz = { get E() { return E; }, vai, modo, pinta, exporta, usa, ficheiro, SITIOS };
 }
