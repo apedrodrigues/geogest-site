@@ -2,7 +2,7 @@
 import { getStore } from '@netlify/blobs';
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json','cache-control':'no-store'}});
 export default async req=>{
- const loja=getStore('ovarpolio-contagem');
+ const loja=getStore('ovarpolio-partidas');
  if(req.method==='POST'){
   let d;try{d=await req.json()}catch{return json({erro:'json'},400)}
   if(!['abre','inicio','fim'].includes(d?.e))return json({erro:'evento'},400);
