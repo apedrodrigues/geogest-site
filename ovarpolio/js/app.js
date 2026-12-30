@@ -192,5 +192,7 @@ const bar=$('#ab i'),passo=(p)=>new Promise(r=>{bar.style.width=p+'%';setTimeout
  const ok=window.THREE&&Cena.init($('#cv'));if(!ok){$('#ab p').textContent='Este telemóvel ou navegador não consegue mostrar 3D. Experimenta outro navegador.';return}
  await passo(85);mini=Cena.minis();Cena.rapido=pref.rapido;Cena.modo('roda');if(pref.q==='leve')Cena.qualidade(true);Cena.aoPerder=()=>{grava&&S&&grava();$('#anun').innerHTML='<div><h2>A imagem 3D parou</h2><b>Recarrega a página. A partida ficou guardada.</b></div>';$('#anun').hidden=false};Cena.aoTocar=i=>{if(S&&!aTocar)lote(i)};if(location.hash.match(/^#[A-Z]{5}$/)){F.aba({v:'net'})}else inicio();
  conta('abre');await passo(100);$('#ab').style.opacity=0;setTimeout(()=>$('#ab').remove(),500);if(pref.q==='auto'){await new Promise(r=>setTimeout(r,900));const m=await Cena.mede();if(m>38&&pref.q==='auto'){Cena.qualidade(true)}}})();
+// o distintivo do alojamento fica no canto inferior: sobe o painel para não tapar botões
+const folga=()=>{if(document.querySelector('body>iframe')&&innerWidth<1150){document.documentElement.style.setProperty('--b','calc(env(safe-area-inset-bottom,0px) + 58px)')}else document.documentElement.style.removeProperty('--b')};new MutationObserver(folga).observe(document.body,{childList:true});addEventListener('resize',folga);folga();
 window.OVP={get S(){return S},set S(v){S=v},faz,lancaJogo,pinta,get tocando(){return aTocar}};
 }
