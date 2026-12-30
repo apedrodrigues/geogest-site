@@ -1,7 +1,7 @@
 // Motor do jogo: estado em JSON simples, sem DOM. act(S,a) altera S e junta acontecimentos a S.ev.
 if(typeof require!=='undefined'&&typeof CASAS==='undefined')Object.assign(globalThis,require('./dados.js'));
 const Motor=(()=>{
-const eur=n=>Math.round(n).toLocaleString('pt-PT').replace(/\s/g,' ')+' €';
+const eur=n=>Math.round(n).toLocaleString('pt-PT').replace(/\s/g,' ')+'\u00a0€';
 const rnd=n=>Math.floor(Math.random()*n);
 const baralha=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const ev=(S,t,o)=>{S.n++;S.ev.push({n:S.n,t,...o});if(S.ev.length>60)S.ev.shift()};
