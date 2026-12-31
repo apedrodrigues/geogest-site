@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Teste das salas</title><pre id="o">a correr</pre><script src="js/dados.js"></script><script src="js/motor.js"></script><script>
+(async()=>{const o=document.getElementById('o'),L=[];const w=x=>{L.push(x);o.textContent=L.join('\n')};try{
+const api=async(q,b)=>{const r=await fetch('/api/sala'+q,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});return{h:r.status,d:r.status===204?null:await r.json()}};
+const A={nome:'Teste A',peca:0,cor:CORES[0],dev:'ta'},B={nome:'Teste B',peca:1,cor:CORES[1],dev:'tb'};
+let e={v:1,lobby:true,host:'ta',js:[A],op:{din:1500,voltas:12,cal:true,ter:true}};const t0=performance.now();let r=await api('',{c:null,base:0,estado:e});w('criar '+r.h+' '+r.d.c);const c=r.d.c;
+r=await api(`?c=${c}&v=-1`);w('B le '+r.h+' '+r.d.estado.js.length);const f=r.d.estado;f.js.push(B);f.v=2;r=await api('',{c,base:1,estado:f});w('B entra '+r.h);r=await api(`?c=${c}&v=1`);w('A ve '+r.d.estado.js.map(j=>j.nome).join(', '));
+let S=Motor.novo([A,B],e.op);S.v=3;S.host='ta';r=await api('',{c,base:2,estado:S});w('comecar '+r.h);let n=0,mal=0,ms=0;
+for(let i=0;i<60;i++){const t=performance.now();const g=await api(`?c=${c}&v=-1`);if(g.d.estado.v!==S.v)mal++;S=g.d.estado;const b=S.v;S.js.forEach(j=>j.bot=true);const a=Motor.robo(S);if(!a||!Motor.act(S,a))break;S.js.forEach(j=>j.bot=false);const p=await api('',{c,base:b,estado:S});if(p.h!==200)mal++;n++;ms+=performance.now()-t}
+w('jogadas '+n+' falhas '+mal+' media '+Math.round(ms/n)+' ms');r=await api('',{c,base:1,estado:{...S,v:S.v+1}});w('conflito '+r.h);w('FIM')}catch(x){w('ERRO '+x)}})()</script>
