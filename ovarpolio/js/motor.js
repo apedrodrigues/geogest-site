@@ -75,7 +75,7 @@ function segueLeilao(S){const l=S.lei;l.em=l.em.filter(i=>S.js[i].din>l.v||i===l
 const podeCasa=(S,p,i)=>{const c=CASAS[i],g=c.g&&GRUPOS[c.g];return!!(g&&g.casa&&S.dono[i]===p&&todo(S,c.g,p)&&S.casas[i]<(cond(S,c.g)?COND[c.g].max:5)&&(!cond(S,c.g)||S.par[c.g]>0)&&GR[c.g].every(j=>!S.hip[j]&&S.casas[j]>=S.casas[i])&&S.js[p].din>=custoCasa(S,i))};
 const podeVender=(S,p,i)=>S.dono[i]===p&&S.casas[i]>0&&GR[CASAS[i].g].every(j=>S.casas[j]<=S.casas[i]);
 const podeHip=(S,p,i)=>S.dono[i]===p&&!S.hip[i]&&GR[CASAS[i].g].every(j=>!S.casas[j]);
-const custoLev=i=>Math.ceil(CASAS[i].p*.55);
+const custoLev=i=>Math.ceil(CASAS[i].p*55/100);
 const podeLev=(S,p,i)=>S.dono[i]===p&&!!S.hip[i]&&S.js[p].din>=custoLev(i);
 const trocavel=(S,i)=>S.dono[i]>=0&&GR[CASAS[i].g].every(j=>!S.casas[j]);
 const trocaOk=(S,t)=>{const p=S.js[t.de],q=S.js[t.para];return q&&!q.fora&&t.de!==t.para&&[t.dd,t.dq].every(n=>Number.isInteger(n)&&n>=0)&&p.din>=t.dd&&q.din>=t.dq&&t.da.every(i=>S.dono[i]===t.de&&trocavel(S,i))&&t.quer.every(i=>S.dono[i]===t.para&&trocavel(S,i))&&(t.da.length+t.quer.length>0)};
