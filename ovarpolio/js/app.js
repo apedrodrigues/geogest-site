@@ -59,8 +59,8 @@ function novaP(js,op){para();tr=null;$('#conf').innerHTML='';online=null;const e
 function arranca(){guarda('ovp-cfg',cfg);const l=cfg.js.slice();if(cfg.ordem==='sorte')for(let i=l.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[l[i],l[k]]=[l[k],l[i]]}novaP(l.map(j=>({nome:j.nome.trim(),peca:j.peca,cor:CORES[j.peca],bot:!!j.bot})),opc())}
 const livre=(us,p)=>{do p=(p+1)%10;while(us.includes(p));return p};
 function lancaJogo(e){S=e;ultN=S.n;disp=S.js.map(j=>j.din);fecha();$('#topo').hidden=$('#painel').hidden=false;Cena.jogadores(S.js.map(j=>({...j,peca:PECAS[j.peca][0]})),S.js.map(j=>j.pos));Cena.estado(S);poeObras();Cena.mes(S.op.cal?S.mes:5);Cena.modo('segue');Cena.foca(S.vez);poeVista();pinta();segue()}
-// Vista simples por defeito no telemóvel; a 3D fica a um toque
-const querPlano=()=>!Plano.tem3d||((pref.vista||(innerWidth<760?'plano':'3d'))==='plano'&&Plano.cabe());
+// Vista simples por defeito; a 3D fica a um toque
+const querPlano=()=>!Plano.tem3d||((pref.vista||'plano')==='plano'&&Plano.cabe());
 let sujo=false;function poeVista(){const v=!!S&&querPlano();if(v!==Plano.ativa){Plano.mostra(v);if(S){if(aTocar)sujo=true;else sincroniza(),Cena.foca(S.vez)}}const b=$('#b3d');b.textContent=v?'3D':'2D';b.setAttribute('aria-label',v?'Mudar para o tabuleiro 3D':'Mudar para o tabuleiro simples');b.hidden=!Plano.tem3d;$('#bcubo').hidden=v}
 function poeObras(){Cena.obras(OBRAS.map((o,k)=>S.op.ter?S.obras[k]/Motor.alvoObra(S,k):0))}
 let copiaJ=0;function grava(){if(!online&&!tut){S.ts=Date.now();if(S.fase==='fim')apagaG();else{guarda('ovp-jogo',S);if(S.fase==='lancar'&&S.jg!==copiaJ){copiaJ=S.jg;guarda('ovp-copia',S)}}}}

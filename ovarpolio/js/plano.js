@@ -9,12 +9,14 @@ function monta(){el=document.createElement('div');el.id='plano';el.hidden=true;e
  cs=CASAS.map((c,i)=>{const b=document.createElement('button'),[l,k]=lc(i),lado=i<10?'b':i<20?'e':i<30?'t':'d';b.className='pq '+(i%10?lado:'canto');b.style.gridArea=`${l+1}/${k+1}`;if(c.g)b.style.setProperty('--g',GRUPOS[c.g].c);b.innerHTML='<canvas></canvas><i></i><b></b><em></em>';b.tabIndex=-1;b.addEventListener('click',()=>tocar(i));tb.append(b);return b});
  addEventListener('resize',()=>{reserva=150;mede()})}
 // Tamanho: aproveita a largura toda do telemóvel e a altura que sobra entre os dois painéis
-function caixa(){const tp=document.getElementById('topo').getBoundingClientRect().bottom+6,pa=document.getElementById('painel').offsetHeight;reserva=Math.max(reserva,Math.min(pa,205));const H=innerHeight-tp-reserva-8,W=innerWidth-10;return{tp,H,W,vao:innerHeight-tp-pa-8}}
-function mede(){if(!el||!ativa)return;const{tp,H,W,vao}=caixa(),w=Math.floor(Math.min(W,H*1.3,980)),h=Math.floor(Math.min(H,W*1.3)),tb=el.firstChild;if(w<120||h<120)return;
- tb.style.width=w+'px';tb.style.height=h+'px';tb.style.left=(innerWidth-w)/2+'px';const cima=tp+Math.max(0,(vao-h)/2);tb.style.top=cima+'px';document.documentElement.style.setProperty('--pc',innerHeight-(cima+h*.84)+'px');
+// Em ecrãs largos, o painel passa para a direita e o tabuleiro usa a altura toda
+const lado=()=>innerWidth>=1000&&innerWidth>innerHeight*1.2;
+function caixa(){const tp=document.getElementById('topo').getBoundingClientRect().bottom+6,pa=document.getElementById('painel').offsetHeight;if(lado()){const H=innerHeight-tp-14;return{tp,H,W:innerWidth-440,vao:H,cx:(innerWidth-420)/2}}reserva=Math.max(reserva,Math.min(pa,205));const H=innerHeight-tp-reserva-8,W=innerWidth-10;return{tp,H,W,vao:innerHeight-tp-pa-8,cx:innerWidth/2}}
+function mede(){if(!el||!ativa)return;const{tp,H,W,vao,cx}=caixa(),w=Math.floor(Math.min(W,H*1.3,980)),h=Math.floor(Math.min(H,W*1.3)),tb=el.firstChild;if(w<120||h<120)return;
+ tb.style.width=w+'px';tb.style.height=h+'px';tb.style.left=cx-w/2+'px';document.documentElement.style.setProperty('--px',cx+'px');const cima=tp+Math.max(0,(vao-h)/2);tb.style.top=cima+'px';document.documentElement.style.setProperty('--pc',innerHeight-(cima+h*.84)+'px');
  const k=w+'x'+h;if(tb.dataset.k!==k){tb.dataset.k=k;const d=Math.min(devicePixelRatio||1,2.5);
   cs.forEach((b,i)=>{const c=b.firstChild,a=b.clientWidth,e=b.clientHeight;c.width=a*d;c.height=e*d;Arte.desenha(c.getContext('2d'),CASAS[i].art,0,0,c.width,c.height)});
-  const f=el.querySelector('#pf');f.width=w*d;f.height=h*d;const x=f.getContext('2d');x.fillStyle='#F7F1E7';x.fillRect(0,0,f.width,f.height);Arte.curvas(x,0,0,f.width,f.height,'#75866A3d',Math.max(.5,w/900)*d);tb.classList.toggle('gr',cs[1].clientWidth>=52)}
+  const f=el.querySelector('#pf');f.width=w*d;f.height=h*d;const x=f.getContext('2d');x.fillStyle='#F7F1E7';x.fillRect(0,0,f.width,f.height);Arte.curvas(x,0,0,f.width,f.height,'#75866A3d',Math.max(.5,w/900)*d);tb.classList.toggle('larga',cs[1].clientWidth>=52)}
  arruma();cartao()}
 function arruma(){if(!ativa)return;const g={};onde.forEach((i,p)=>{if(i>=0)(g[i]=g[i]||[]).push(p)});const t=Math.min(74,Math.max(34,cs[1].clientWidth*1.12));
  onde.forEach((i,p)=>{const e=pe[p];if(!e)return;e.hidden=i<0;if(i<0)return;const b=cs[i],l=g[i],q=l.indexOf(p),n=l.length,x=b.offsetLeft+b.offsetWidth/2+(n>1?(q%2?.28:-.28)*t:0),y=b.offsetTop+b.offsetHeight/2+(n>2?(Math.floor(q/2)-(Math.ceil(n/2)-1)/2)*.42*t:0);e.style.width=e.style.height=t+'px';e.style.transform=`translate(${x-t/2}px,${y-t*.62}px)`;e.classList.toggle('vez',p===quem);e.style.zIndex=p===quem?6:5})}
