@@ -62,7 +62,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 <div id="palco"><canvas id="cv" tabindex="0" aria-label="Tabuleiro 3D do Ovarpólio"></canvas></div>
 <header id="topo" hidden>
  <div id="barra"><button id="mes" data-f="calendario"></button>
- <button class="ic" data-f="vista" aria-label="Mudar a vista"><svg viewBox="0 0 24 24"><path d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg></button>
+ <button class="ic" id="b3d" data-f="troca3d">3D</button>
+ <button class="ic" id="bcubo" data-f="vista" aria-label="Mudar a vista"><svg viewBox="0 0 24 24"><path d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg></button>
  <button class="ic" data-f="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
  <div id="js"></div>
 </header>
@@ -108,6 +109,23 @@ button.cod{width:100%;color:inherit;cursor:pointer;-webkit-user-select:text;user
 .ff{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ff label{font-weight:600;font-size:14px}.ff select{width:100%;min-height:48px;border:1.5px solid var(--linha);border-radius:12px;background:#fff;padding:0 10px;font-size:16px;margin-top:4px}
 .rg table{font-size:14.5px}.rg th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--linha);font-weight:700}.rg td{padding:6px 4px;font-weight:400}.rg td:last-child{font-weight:600}
 @media(max-width:400px){#guia .seg button{font-size:14px;padding:4px 2px}}
+#b3d{font-weight:800;font-size:16px}.tsai{border:0;background:none;text-decoration:underline;color:var(--sub);min-height:36px;justify-self:start;padding:0;font-size:14px}#dica small,.tuf small{color:var(--sub);font-weight:700;font-size:13px}#dica{gap:7px}.tuf{background:#fff;border:3px solid var(--sol);border-radius:14px;padding:10px 12px;margin-right:52px;position:sticky;top:0;z-index:2}body.plano #painel .oq{display:none}.alvo{outline:4px solid var(--coral)!important}
+@media(max-width:350px){#painel .fila .bt{font-size:14.5px;padding-left:4px;padding-right:4px}}body.sem3d{background:var(--verde)}body.sem3d #palco{display:none}
+#plano{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#3d5c4e,#1f352c)}
+#tb{position:absolute;transition:top .25s ease-out;display:grid;grid-template:1.28fr repeat(9,1fr) 1.28fr/1.28fr repeat(9,1fr) 1.28fr;gap:2px;padding:4px;border-radius:12px;background:#F7F1E7;box-shadow:0 10px 30px #0007}
+#pf{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
+.pq{position:relative;border:0;padding:0;border-radius:5px;overflow:hidden;background:#EAE1CF;touch-action:manipulation}.pq canvas{position:absolute;inset:0;width:100%;height:100%}
+.pq i{position:absolute;background:var(--g,transparent)}.pq.b i{inset:0 0 auto;height:7px}.pq.t i{inset:auto 0 0;height:7px}.pq.e i{inset:0 0 0 auto;width:7px}.pq.d i{inset:0 auto 0 0;width:7px}.pq.canto i{display:none}
+.pq b{position:absolute;right:1px;bottom:1px;min-width:17px;border-radius:5px;background:#F7F1E7;color:#243D32;font-size:12px;line-height:17px;text-align:center}.pq b:empty{display:none}.pq em{display:none}
+.gr .pq em{display:block;position:absolute;left:2px;bottom:2px;font-style:normal;font-weight:700;font-size:12px;line-height:16px;padding:0 4px;border-radius:5px;background:#243D32e0;color:#fff}.gr .pq.t em{bottom:10px}.gr .pq em:empty{display:none}.gr .pq i{--l:11px}.gr .pq.b i,.gr .pq.t i{height:11px}.gr .pq.e i,.gr .pq.d i{width:11px}
+.pq.dn::after{content:'';position:absolute;inset:0;border:4px solid var(--d);border-radius:5px;box-shadow:inset 0 0 0 1.5px #fff}.pq.hp canvas{filter:grayscale(1) opacity(.45)}.pq.mk{outline:4px solid var(--coral);z-index:4;overflow:visible}
+.pn{position:absolute;left:0;top:0;transition:transform .15s linear;pointer-events:none;filter:drop-shadow(0 2px 2px #0008)}.pn.vez{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 3px 3px #0009)}
+#pm{grid-area:2/2/11/11;position:relative;display:grid;align-content:center;justify-items:center;gap:12px;padding:10px;container-type:size}
+.pl{width:min(86%,400px);border:0;border-radius:14px;padding:0 0 10px;background:#fff;box-shadow:0 4px 16px #0003;overflow:hidden;display:grid;text-align:center;line-height:1.2}.pl canvas{width:100%;aspect-ratio:5/3;display:block;max-height:46cqh}.pl i{height:8px}.pl b{font-size:18px;padding:8px 8px 2px;font-weight:800}.pl small{font-size:14px;color:var(--sub);padding:0 8px;font-weight:600}
+.dd{display:flex;gap:12px}.dd span{width:46px;height:46px;border-radius:11px;background:#fff;box-shadow:0 3px 8px #0004,inset 0 -3px 0 #e2dac9;display:grid;grid-template-columns:repeat(3,1fr);padding:7px;gap:2px}.dd u{border-radius:50%}.dd u.on{background:var(--verde)}.rola span{animation:rola .34s linear infinite}@keyframes rola{50%{transform:translateY(-9px) rotate(16deg)}}
+@container (max-height:250px){.pl canvas{display:none}}
+.temp #tb{animation:abana .3s linear infinite;filter:brightness(.6) saturate(.6)}@keyframes abana{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+body.plano #diz{bottom:var(--pc,40vh);z-index:7;max-width:min(78vw,460px)}body.plano #dica{bottom:calc(var(--pc,40vh) - 6px);width:min(84vw,430px)}
 </style>
 <form name="ovarpolio-sugestoes" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="tema"><textarea name="sugestao"></textarea><input name="contacto"></form>
 <form name="ovarpolio-avaliacao" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="gostou"><input name="regras"><input name="ritmo"><input name="edicao_fisica"><input name="preferida"><textarea name="problemas"></textarea><textarea name="sugestoes"></textarea></form>
@@ -122,6 +140,7 @@ button.cod{width:100%;color:inherit;cursor:pointer;-webkit-user-select:text;user
 <script src="js/motor.js"></script>
 <script src="js/modelos.js"></script>
 <script src="js/cena.js"></script>
+<script src="js/plano.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
