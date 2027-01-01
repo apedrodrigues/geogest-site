@@ -1,5 +1,5 @@
 // Ovarpólio: casas do tabuleiro, calendário e cartas.
-// Todos os valores do jogo, em Ovarins (Ø). Preços e cartas estão mais abaixo, neste mesmo ficheiro.
+// Todos os valores do jogo, em euros. Preços e cartas estão mais abaixo, neste mesmo ficheiro.
 const ECON={
  inicial:[1000,1500,2000],   // dinheiro inicial à escolha
  partida:200,                // passar ou parar na Partida
@@ -32,17 +32,17 @@ const GRUPOS={
 // cur: curiosidade · fonte: onde o texto foi confirmado
 const L=(n,g,p,art,tag,f,cur,fonte,curto)=>({tipo:'lote',n,g,p,art,tag,f,cur,fonte,curto:curto||n});
 const CASAS=[
- {tipo:'partida',n:'Partida',art:'partida',f:'Recebe 200 Ø sempre que passas ou paras aqui. O concelho inteiro, de Esmoriz a Válega, começa neste ponto.'},
+ {tipo:'partida',n:'Partida',art:'partida',f:'Recebe 200 € sempre que passas ou paras aqui. O concelho inteiro, de Esmoriz a Válega, começa neste ponto.'},
  L('Escola de Artes e Ofícios','terra',60,'eao','oficio','Antiga fábrica de papel do Casal, junto ao rio Cáster. Guarda a memória da cordoaria, da tanoaria, da olaria e do azulejo.','É também a casa do atelier municipal que conserva e restaura azulejos.','Turismo do Centro, Estações Náuticas','Artes e Ofícios'),
  {tipo:'trad',n:'Tradições vareiras',art:'trad'},
  L('Palheiros de Esmoriz e Cortegaça','terra',60,'palheiros','oficio','Casas de madeira erguidas sobre a areia pelas comunidades de pescadores.','Em Esmoriz, os que restam foram feitos na Praia Velha, no início do século XX.','Correio da Manhã, 2018','Palheiros'),
- {tipo:'taxa',n:'IMI',v:ECON.imi,art:'imi',f:'Paga 200 Ø. O dinheiro vai para o pote do arraial de São João.'},
+ {tipo:'taxa',n:'IMI',v:ECON.imi,art:'imi',f:'Paga 200 €. O dinheiro vai para o pote do arraial de São João.'},
  L('Estação de Maceda','comboio',200,'comboio2','comboio','Apeadeiro de Carvalheira-Maceda, na Linha do Norte.','Ao lado fica a Base Aérea n.º 8, que nasceu a 24 de novembro de 2023 do antigo Aeródromo de Manobra n.º 1.','Força Aérea Portuguesa'),
  L('Tanoaria de Esmoriz','terra',80,'tanoaria','oficio','Aduelas, fogo e arcos de ferro. Esmoriz faz pipas e barris há gerações.','Ovar chegou a ter mais de 40 tanoarias. Hoje, em Esmoriz, só uma recebe visitas.','Público, 2024','Tanoaria'),
  L('Cais do Puxadouro','ria',100,'cais','ria','Cais de Válega num dos braços da ria, onde se recuperam embarcações tradicionais.','Daqui saíam produtos agrícolas, telha e caulino, que ia para a fábrica da Vista Alegre.','Grande Rota da Ria de Aveiro; Público, 2022'),
  L('Cais do Carregal','ria',100,'marina','ria','Ancoradouro no topo norte da Ria de Aveiro, a caminho do Furadouro.','Será o cais mais a norte de toda a ria. Ao lado, a marina tem 210 postos de amarração.','Grande Rota da Ria de Aveiro; Câmara Municipal de Ovar'),
  L('Arte Xávega','ria',120,'mare','ria','O barco sai, larga a rede em arco e a companha puxa-a para a areia.','Em 2021, o município apoiou duas companhas: a Jovem, no Furadouro, e a Buçaquinho, em Cortegaça.','A Voz de Esmoriz, 2021'),
- {tipo:'visita',n:'Encalhado na ria',art:'encalhado',f:'Só de passagem? Estás a ver a maré. Encalhado? Tira um duplo, paga 50 Ø de reboque ou usa a carta Maré cheia.'},
+ {tipo:'visita',n:'Encalhado na ria',art:'encalhado',f:'Só de passagem? Estás a ver a maré. Encalhado? Tira um duplo, paga 50 € de reboque ou usa a carta Maré cheia.'},
  L('Rio Cáster e Parque Urbano','natureza',140,'parque','natureza','Corredor verde que leva o rio pelo meio da cidade, com relvados, pontes e caminhos.','O parque tem 7,5 hectares, foi desenhado por Sidónio Pardal e abriu a 5 de janeiro de 2013.','Câmara Municipal de Ovar','Rio Cáster'),
  L('Água e Saneamento','servico',150,'fonte','servico','Um serviço de todos, aqui em versão simbólica: no jogo compras a concessão, na vida real é público.','A Fonte do Estanislau e o moinho de rodízio, entre Arada e Maceda, foram devolvidos à população em abril de 2022.','Ondas da Serra'),
  L('Parque do Buçaquinho','natureza',140,'bucaquinho','natureza','Parque ambiental de 24 hectares, entre Esmoriz e Cortegaça, com seis lagoas, pinhal e observação de aves.','Abriu a 25 de abril de 2013, no lugar de uma antiga estação de tratamento de águas.','Câmara Municipal de Ovar; Público, 2015'),
@@ -70,7 +70,7 @@ const CASAS=[
  L('Estação de Esmoriz','comboio',200,'estesm','comboio','Porta norte do concelho na Linha do Norte.','Em 1864 já paravam aqui comboios entre Vila Nova de Gaia e Coimbra.','Wikipédia, Estação Ferroviária de Esmoriz'),
  L('Dunas de Ovar','nobre',350,'dunas','praia','Duna, estorno e pinheiro-bravo: o perímetro florestal que segura a areia entre o mar e as povoações.','São 2584 hectares, em regime florestal por decretos do início do século XX.','Diário da República; Agroportal'),
  L('Praia do Torrão do Lameiro','nobre',350,'torrao','praia','Também lhe chamam Marretas. São cerca de três quilómetros de areal, com pinhal e duna atrás.','Fica na língua de terra entre o mar e a ria.','Visit Portugal','Torrão do Lameiro'),
- {tipo:'taxa',n:'Licença de obras',v:ECON.licenca,art:'licenca',f:'Paga 100 Ø de taxas urbanísticas. O dinheiro vai para o pote do arraial de São João.'},
+ {tipo:'taxa',n:'Licença de obras',v:ECON.licenca,art:'licenca',f:'Paga 100 € de taxas urbanísticas. O dinheiro vai para o pote do arraial de São João.'},
  L('Praia do Furadouro','nobre',400,'furadouro','praia','A praia da cidade e terra de arte xávega, com a proa alta dos barcos do mar.','Teve Bandeira Azul em 2026. As Festas do Mar são no segundo fim de semana de setembro.','Guia de Praias, 2026; Reforma Agrária')
 ];
 // freguesia de cada lote
@@ -95,62 +95,62 @@ const MESES=[
 ];
 const TAGN={centro:'Património e memória',azulejo:'Arquitetura e comunidades',natureza:'Natureza',cultura:'Cultura',praia:'Praias e dunas',ria:'Ria e cultura marítima',oficio:'Ofícios e indústria'};
 const MARE=[
- ['Apanhaste o comboio certo','Segue até à Estação de Ovar. Se passares na Partida, recebes 200 Ø.',{t:'ir',a:15},'estacao'],
+ ['Apanhaste o comboio certo','Segue até à Estação de Ovar. Se passares na Partida, recebes 200 €.',{t:'ir',a:15},'estacao'],
  ['Dia de sol no Furadouro','Larga tudo e vai à Praia do Furadouro.',{t:'ir',a:39},'furadouro'],
- ['Volta à Partida','Avança até à Partida e recebe 200 Ø.',{t:'ir',a:0},'partida'],
+ ['Volta à Partida','Avança até à Partida e recebe 200 €.',{t:'ir',a:0},'partida'],
  ['Maré cheia','Guarda esta carta. Serve para desencalhares sem pagar.',{t:'livre'},'cais'],
  ['Nevoeiro cerrado','Perdeste o canal. Vai direto para Encalhado na ria.',{t:'preso'},'nevoeiro'],
- ['Rede cheia','A xávega correu bem e a lota pagou. Recebe 150 Ø.',{t:'din',n:150},'mare'],
- ['Deixaste a janela aberta','Uma gaivota levou o almoço de toda a gente. Paga 40 Ø.',{t:'din',n:-40},'palheiros'],
+ ['Rede cheia','A xávega correu bem e a lota pagou. Recebe 150 €.',{t:'din',n:150},'mare'],
+ ['Deixaste a janela aberta','Uma gaivota levou o almoço de toda a gente. Paga 40 €.',{t:'din',n:-40},'palheiros'],
  ['Vento norte','A nortada empurra-te três casas para trás.',{t:'rel',n:-3},'torrao'],
  ['O regional vem atrasado','Vai até à estação mais próxima. Se tiver dono, paga-lhe a renda.',{t:'perto',g:'comboio'},'comboio'],
- ['Cheira a pão de ló','Húmido por dentro e embrulhado em papel, com Indicação Geográfica Protegida. Compraste para toda a gente. Paga 40 Ø.',{t:'din',n:-40},'paodelo'],
- ['Salitre nas fachadas','Obras de conservação: 25 Ø por casa e 100 Ø por hotel.',{t:'obras',c:25,h:100},'rua1'],
- ['Ondas perfeitas','O teu alojamento encheu de surfistas. Recebe 100 Ø.',{t:'din',n:100},'praiasurf'],
- ['Multa de estacionamento','Agosto, segunda fila, à beira-mar. Paga 60 Ø.',{t:'din',n:-60},'praiatoldo'],
- ['Fotografia premiada','A tua imagem do pôr do sol em Válega ganhou um concurso. Recebe 80 Ø.',{t:'din',n:80},'igval'],
+ ['Cheira a pão de ló','Húmido por dentro e embrulhado em papel, com Indicação Geográfica Protegida. Compraste para toda a gente. Paga 40 €.',{t:'din',n:-40},'paodelo'],
+ ['Salitre nas fachadas','Obras de conservação: 25 € por casa e 100 € por hotel.',{t:'obras',c:25,h:100},'rua1'],
+ ['Ondas perfeitas','O teu alojamento encheu de surfistas. Recebe 100 €.',{t:'din',n:100},'praiasurf'],
+ ['Multa de estacionamento','Agosto, segunda fila, à beira-mar. Paga 60 €.',{t:'din',n:-60},'praiatoldo'],
+ ['Fotografia premiada','A tua imagem do pôr do sol em Válega ganhou um concurso. Recebe 80 €.',{t:'din',n:80},'igval'],
  ['Passeio na Barrinha','Vai até à Barrinha de Esmoriz pelos passadiços.',{t:'ir',a:14},'barrinha'],
- ['Areia no motor','O carro ficou atascado na duna. Reboque: 50 Ø.',{t:'din',n:-50},'praiaduna'],
+ ['Areia no motor','O carro ficou atascado na duna. Reboque: 50 €.',{t:'din',n:-50},'praiaduna'],
  ['Obras na tua rua','Ninguém consegue passar. Não cobras rendas até à tua próxima jogada.',{t:'semrenda'},'licenca'],
  ['Base aérea de portas abertas','Meio concelho foi a Maceda ver os helicópteros. Vai até à Estação de Maceda.',{t:'ir',a:5},'comboio2'],
  ['Perdeste o comboio','Chegaste à plataforma e só viste a luz de trás. Recua três casas.',{t:'rel',n:-3},'estesm'],
- ['Verão no Furadouro','Investiste no turismo e correu bem. Recebe 150 Ø.',{t:'din',n:150},'praiatoldo'],
- ['Dia na lagoa','Contaste mais aves do que toda a gente no Buçaquinho. Recebe 60 Ø.',{t:'din',n:60},'bucaquinho'],
+ ['Verão no Furadouro','Investiste no turismo e correu bem. Recebe 150 €.',{t:'din',n:150},'praiatoldo'],
+ ['Dia na lagoa','Contaste mais aves do que toda a gente no Buçaquinho. Recebe 60 €.',{t:'din',n:60},'bucaquinho'],
  ['Trilho da Floresta','Fizeste os 15 km entre Cortegaça e o Furadouro. Avança duas casas.',{t:'rel',n:2},'dunas'],
- ['Lanço da xávega','Ajudaste a puxar a rede e levaste peixe para casa. Recebe 90 Ø.',{t:'din',n:90},'mare'],
- ['Água na Fonte do Estanislau','Paraste junto ao moinho para encher o cantil. Recebe 40 Ø.',{t:'din',n:40},'fonte'],
- ['Pinhal limpo','Ajudaste a limpar o pinhal antes do verão. Recebe 70 Ø.',{t:'din',n:70},'dunas']
+ ['Lanço da xávega','Ajudaste a puxar a rede e levaste peixe para casa. Recebe 90 €.',{t:'din',n:90},'mare'],
+ ['Água na Fonte do Estanislau','Paraste junto ao moinho para encher o cantil. Recebe 40 €.',{t:'din',n:40},'fonte'],
+ ['Pinhal limpo','Ajudaste a limpar o pinhal antes do verão. Recebe 70 €.',{t:'din',n:70},'dunas']
 ];
 const TRAD=[
- ['Cantar os Reis','A tua troupe foi de porta em porta. Recebe 20 Ø de cada jogador.',{t:'cada',n:20},'trad'],
- ['Noite Mágica','Pagaste a rodada a toda a gente. Dá 20 Ø a cada jogador.',{t:'cada',n:-20},'trad'],
- ['Prémio do corso','O teu grupo ficou em primeiro. Recebe 200 Ø.',{t:'din',n:200},'carnaval'],
- ['Fato de Carnaval','Lantejoulas, penas e muita cola quente. Paga 75 Ø.',{t:'din',n:-75},'carnaval'],
+ ['Cantar os Reis','A tua troupe foi de porta em porta. Recebe 20 € de cada jogador.',{t:'cada',n:20},'trad'],
+ ['Noite Mágica','Pagaste a rodada a toda a gente. Dá 20 € a cada jogador.',{t:'cada',n:-20},'trad'],
+ ['Prémio do corso','O teu grupo ficou em primeiro. Recebe 200 €.',{t:'din',n:200},'carnaval'],
+ ['Fato de Carnaval','Lantejoulas, penas e muita cola quente. Paga 75 €.',{t:'din',n:-75},'carnaval'],
  ['Vai ao Carnaval','Avança até à Aldeia do Carnaval.',{t:'ir',a:19},'carnaval'],
  ['Maré cheia','Guarda esta carta. Serve para desencalhares sem pagar.',{t:'livre'},'cais'],
- ['Encomendas de Natal','Vendeste dezenas de pães de ló. Recebe 100 Ø.',{t:'din',n:100},'paodelo'],
- ['Azulejo recuperado','Restauraste uma fachada antiga e tiveste apoio. Recebe 120 Ø.',{t:'din',n:120},'eao'],
- ['Caldeirada em família','Coube-te comprar o peixe todo. Paga 45 Ø.',{t:'din',n:-45},'cais2'],
- ['Banca no mercado','Sábado de manhã, tudo vendido. Recebe 60 Ø.',{t:'din',n:60},'cais2'],
- ['Quota da coletividade','Estava em atraso há dois anos. Paga 30 Ø.',{t:'din',n:-30},'assoc'],
- ['25 de julho','Feriado municipal. Recebe 50 Ø e descansa.',{t:'din',n:50},'igovar'],
+ ['Encomendas de Natal','Vendeste dezenas de pães de ló. Recebe 100 €.',{t:'din',n:100},'paodelo'],
+ ['Azulejo recuperado','Restauraste uma fachada antiga e tiveste apoio. Recebe 120 €.',{t:'din',n:120},'eao'],
+ ['Caldeirada em família','Coube-te comprar o peixe todo. Paga 45 €.',{t:'din',n:-45},'cais2'],
+ ['Banca no mercado','Sábado de manhã, tudo vendido. Recebe 60 €.',{t:'din',n:60},'cais2'],
+ ['Quota da coletividade','Estava em atraso há dois anos. Paga 30 €.',{t:'din',n:-30},'assoc'],
+ ['25 de julho','Feriado municipal. Recebe 50 € e descansa.',{t:'din',n:50},'igovar'],
  ['Promessa cumprida','Vai a pé até à Igreja de Válega.',{t:'ir',a:34},'igval'],
- ['Plantaste pinheiros','Ajudaste a segurar a duna. Recebe 70 Ø.',{t:'din',n:70},'dunas'],
- ['Vistoria às obras','Paga 40 Ø por casa e 115 Ø por hotel.',{t:'obras',c:40,h:115},'licenca'],
+ ['Plantaste pinheiros','Ajudaste a segurar a duna. Recebe 70 €.',{t:'din',n:70},'dunas'],
+ ['Vistoria às obras','Paga 40 € por casa e 115 € por hotel.',{t:'obras',c:40,h:115},'licenca'],
  ['Adormeceste no moliceiro','A maré baixou. Vai direto para Encalhado na ria.',{t:'preso'},'encalhado'],
- ['Moeda no Neptuno','Pediste um desejo no chafariz e ele cumpriu-se. Recebe 60 Ø.',{t:'din',n:60},'praca'],
+ ['Moeda no Neptuno','Pediste um desejo no chafariz e ele cumpriu-se. Recebe 60 €.',{t:'din',n:60},'praca'],
  ['Procissão dos Passos','Segues de capela em capela pelo centro de Ovar.',{t:'ir',a:21},'passos'],
- ['Barril por medida','Encomendaste um barril aos tanoeiros de Esmoriz. Paga 60 Ø.',{t:'din',n:-60},'tanoaria'],
- ['Projeto aprovado','À primeira e sem pedidos de elementos. Recebe 200 Ø.',{t:'din',n:200},'gabinete'],
- ['Noite de basquetebol','Arena cheia para ver a Ovarense. Vendeste cachecóis à porta. Recebe 100 Ø.',{t:'din',n:100},'assoc'],
- ['Concerto da filarmónica','A banda toca desde 1811 e o coreto encheu. Recebe 80 Ø.',{t:'din',n:80},'assoc'],
- ['Festival de folclore','O teu rancho foi convidado. Recebe 15 Ø de cada jogador para a viagem.',{t:'cada',n:15},'aldeia'],
- ['Estreia de teatro','O FESTOVAR esgotou e conseguiste bilhetes para todos. Dá 10 Ø a cada jogador.',{t:'cada',n:-10},'cao'],
+ ['Barril por medida','Encomendaste um barril aos tanoeiros de Esmoriz. Paga 60 €.',{t:'din',n:-60},'tanoaria'],
+ ['Projeto aprovado','À primeira e sem pedidos de elementos. Recebe 200 €.',{t:'din',n:200},'gabinete'],
+ ['Noite de basquetebol','Arena cheia para ver a Ovarense. Vendeste cachecóis à porta. Recebe 100 €.',{t:'din',n:100},'assoc'],
+ ['Concerto da filarmónica','A banda toca desde 1811 e o coreto encheu. Recebe 80 €.',{t:'din',n:80},'assoc'],
+ ['Festival de folclore','O teu rancho foi convidado. Recebe 15 € de cada jogador para a viagem.',{t:'cada',n:15},'aldeia'],
+ ['Estreia de teatro','O FESTOVAR esgotou e conseguiste bilhetes para todos. Dá 10 € a cada jogador.',{t:'cada',n:-10},'cao'],
  ['Meia maratona','Cortaste a meta. Avança três casas com o balanço.',{t:'rel',n:3},'energia'],
- ['Ténis novos','A época do clube começou e o miúdo cresceu outra vez. Paga 45 Ø.',{t:'din',n:-45},'parque'],
- ['Ensaio de orfeão','O coro precisa de pastas novas para as pautas. Paga 25 Ø.',{t:'din',n:-25},'arada'],
+ ['Ténis novos','A época do clube começou e o miúdo cresceu outra vez. Paga 45 €.',{t:'din',n:-45},'parque'],
+ ['Ensaio de orfeão','O coro precisa de pastas novas para as pautas. Paga 25 €.',{t:'din',n:-25},'arada'],
  ['Encomenda aos tanoeiros','Uma adega quer cem barris feitos em Esmoriz. Avança até à Tanoaria.',{t:'ir',a:6},'tanoaria'],
- ['Quartel de portas abertas','Contribuíste para a ambulância nova dos bombeiros. Paga 50 Ø.',{t:'din',n:-50},'praca']
+ ['Quartel de portas abertas','Contribuíste para a ambulância nova dos bombeiros. Paga 50 €.',{t:'din',n:-50},'praca']
 ];
 // Regras de território: condicionantes por grupo e obras coletivas.
 const COND={

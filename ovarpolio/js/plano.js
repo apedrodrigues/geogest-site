@@ -29,7 +29,7 @@ const PT={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function pinta2(v){meio.querySelectorAll('.dd span').forEach((s,i)=>s.innerHTML=[...Array(9)].map((_,k)=>`<u${PT[v[i]].includes(k)?' class="on"':''}></u>`).join(''))}
 const F2={
  jogadores(l,posi){js=l;onde=posi.slice();l.forEach((j,i)=>{if(j.fora)onde[i]=-1});pe.forEach(e=>e.remove());pe=l.map(j=>{const e=document.createElement('img');e.className='pn';e.alt='';e.src=mini[PECAS.findIndex(p=>p[0]===j.peca)];e.style.setProperty('--c',j.cor);el.firstChild.append(e);return e});mede()},
- estado(S){S0=S;if(S.dados&&meio.firstChild)pinta2(S.dados);cs.forEach((b,i)=>{const d=S.dono[i],c=CASAS[i],h=S.casas[i];b.classList.toggle('dn',d>=0);if(d>=0)b.style.setProperty('--d',S.js[d].cor);b.classList.toggle('hp',!!S.hip[i]);b.children[2].textContent=h===5?'H':h||'';b.children[3].textContent=c.g?c.p:'';b.setAttribute('aria-label',`${c.curto||c.n}${c.g?d>=0?', de '+S.js[d].nome:', livre, '+c.p+' Ovarins':''}`)});mede()},
+ estado(S){S0=S;if(S.dados&&meio.firstChild)pinta2(S.dados);cs.forEach((b,i)=>{const d=S.dono[i],c=CASAS[i],h=S.casas[i];b.classList.toggle('dn',d>=0);if(d>=0)b.style.setProperty('--d',S.js[d].cor);b.classList.toggle('hp',!!S.hip[i]);b.children[2].textContent=h===5?'H':h||'';b.children[3].textContent=c.g?c.p:'';b.setAttribute('aria-label',`${c.curto||c.n}${c.g?d>=0?', de '+S.js[d].nome:', livre, '+c.p+' euros':''}`)});mede()},
  tira(p){onde[p]=-1;arruma()},
  foca(p,i){quem=p;casa=i??onde[p];if(casa<0)casa=0;arruma();cartao()},
  marca(i){cs.forEach((b,k)=>b.classList.toggle('mk',k===i))},
